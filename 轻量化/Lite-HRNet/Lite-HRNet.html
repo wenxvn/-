@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lite-HRNet 论文精读课件</title>
+<style>
+:root{
+  --bg:#f4f1ea; --paper:#fbfaf6; --ink:#263238; --muted:#66737d;
+  --blue:#1f5f99; --blue2:#dceaf7; --blue3:#eff6fc; --line:#cfd8dc;
+  --accent:#2f79b7; --orange:#c7772f; --green:#3c7a5a; --red:#b65b5b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#e8e3d9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top left,#f7f4ed,#e9e4db)}
+.slide{position:absolute;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));background:var(--bg);border-radius:8px;box-shadow:0 18px 60px rgba(54,45,30,.25);padding:44px 58px 60px;display:none;overflow:hidden;opacity:0;transform:translateX(24px);transition:opacity .38s ease,transform .38s ease}
+.slide.active{display:block;opacity:1;transform:translateX(0)}
+.slide:before{content:"";position:absolute;left:0;top:0;right:0;height:7px;background:linear-gradient(90deg,var(--blue),#8bb8dc)}
+.kicker{font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:10px}
+h1{margin:0;color:#174c7c;font-size:54px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+h2{margin:0 0 24px;color:#174c7c;font-size:38px;line-height:1.15;font-weight:800}
+h3{margin:0 0 12px;color:#215e91;font-size:24px;line-height:1.2}
+p{font-size:22px;line-height:1.55;margin:8px 0 14px}.lead{font-size:28px;line-height:1.42;color:#34434d}.small{font-size:15px;line-height:1.35}.muted{color:var(--muted)}
+.source{position:absolute;left:58px;bottom:26px;font-size:14px;color:#69767f}.tag{display:inline-block;background:var(--blue2);color:#174c7c;border:1px solid #b9d2e8;border-radius:999px;padding:5px 12px;font-weight:700;font-size:16px;margin:3px 6px 3px 0}.tag.gray{background:#eee8dc;color:#5d6670;border-color:#d8d0c2}
+.grid{display:grid;gap:20px}.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}.wide-left{grid-template-columns:1.25fr .75fr}.wide-right{grid-template-columns:.82fr 1.18fr}.center{display:flex;align-items:center;justify-content:center;text-align:center}.card{background:rgba(255,255,255,.58);border:1px solid rgba(158,174,187,.55);border-radius:16px;padding:20px 22px;box-shadow:0 6px 20px rgba(70,75,80,.06)}.card.blue{background:var(--blue3);border-color:#bdd6ec}.card.warn{background:#fff7eb;border-color:#e2c094}.card.green{background:#edf6f0;border-color:#bdd8c7}
+ul{margin:8px 0 0 24px;padding:0}li{font-size:21px;line-height:1.48;margin:8px 0}li::marker{color:var(--blue)}
+.big-number{font-size:48px;font-weight:800;color:var(--blue);line-height:1}.metric{display:flex;gap:12px;align-items:baseline;margin:8px 0}.metric .label{font-size:17px;color:var(--muted)}
+.table{width:100%;border-collapse:collapse;font-size:17px;background:#fffdf8;border-radius:12px;overflow:hidden}.table th{background:#e5eef6;color:#174c7c;font-weight:800}.table td,.table th{border:1px solid #cdd7df;padding:8px 10px;text-align:center}.table td:first-child,.table th:first-child{text-align:left}.table.compact{font-size:15px}.table.compact td,.table.compact th{padding:6px 7px}.hl{color:#174c7c;font-weight:800}.ok{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}.formula{font-family:Georgia,"Times New Roman",serif;font-size:24px;background:#fffdf8;border:1px solid #d5dce1;border-radius:12px;padding:15px 18px;margin:12px 0;color:#21313b}.caption{font-size:15px;color:#6d7880;margin-top:8px}
+.arrow{font-weight:800;color:var(--blue)}
+.diagram{background:#fffdf8;border:1px solid #d1dbe3;border-radius:18px;padding:18px}.node{background:#eef6fc;border:2px solid #a9cce8;border-radius:14px;padding:12px 14px;text-align:center;font-weight:800;color:#174c7c}.node.light{background:#f7fbfe}.node.gray{background:#f1eee7;border-color:#d3cdc0;color:#4c5962}.node.orange{background:#fff2df;border-color:#e0ad75;color:#8a4e15}.flow{display:flex;align-items:center;gap:12px}.flow .node{flex:1}.vflow{display:grid;gap:12px}.branches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.branch{border:2px solid #bdd6ec;background:#f6fbff;border-radius:14px;padding:12px;text-align:center;font-weight:700}.branch small{display:block;color:#66737d;font-weight:600;margin-top:4px}.compare{display:grid;grid-template-columns:1fr 48px 1fr;gap:16px;align-items:center}.vs{font-size:22px;font-weight:900;color:#174c7c;text-align:center}.barwrap{display:grid;gap:10px}.barrow{display:grid;grid-template-columns:150px 1fr 72px;gap:10px;align-items:center;font-size:16px}.bar{height:22px;border-radius:999px;background:#e3e9ee;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#5aa1d6,#1f5f99);border-radius:999px}.bar.orange span{background:linear-gradient(90deg,#e3ac67,#c7772f)}
+.axis-chart{width:100%;height:250px}.quote{border-left:6px solid var(--blue);padding:12px 18px;background:#fffdf8;border-radius:0 12px 12px 0;font-size:23px;line-height:1.55}
+.controls{position:fixed;right:22px;bottom:18px;display:flex;align-items:center;gap:8px;z-index:10}.btn{border:0;background:#1f5f99;color:white;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(31,95,153,.25)}.btn.secondary{background:#f8f5ee;color:#174c7c;border:1px solid #b9c8d5}.counter{min-width:70px;text-align:center;background:rgba(255,255,255,.75);border:1px solid #c9d2da;border-radius:999px;padding:9px 12px;font-weight:800;color:#174c7c}.progress{position:fixed;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.35);z-index:11}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#174c7c,#73addc);transition:width .25s ease}.active .reveal{animation:fadeUp .55s ease both}.active .reveal:nth-child(2){animation-delay:.08s}.active .reveal:nth-child(3){animation-delay:.16s}.active .reveal:nth-child(4){animation-delay:.24s}.active .reveal:nth-child(5){animation-delay:.32s}@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media print{body{overflow:visible}.deck{display:block;background:white}.slide{position:relative;display:block;opacity:1;transform:none;page-break-after:always;box-shadow:none;margin:0;width:100vw;height:56.25vw}.controls,.progress{display:none}}
+</style>
+</head>
+<body>
+<div class="progress"><span id="progressBar"></span></div>
+<div class="deck" id="deck">
+
+<section class="slide active center">
+  <div>
+    <div class="kicker reveal">论文精读 · 轻量化高分辨率网络</div>
+    <h1 class="reveal">Lite-HRNet:<br>一种面向人体姿态估计的轻量高分辨率网络</h1>
+    <p class="lead reveal" style="max-width:900px;margin:26px auto 0">核心问题：在计算资源有限时，如何既保留高分辨率表征，又避免轻量网络中昂贵的 1 × 1 卷积成为瓶颈？</p>
+    <p class="muted reveal">Changqian Yu, Bin Xiao, Changxin Gao, Lu Yuan, Lei Zhang, Nong Sang, Jingdong Wang · arXiv:2104.06403v1</p>
+  </div>
+  <div class="source">来源：题名、作者与摘要，p.1</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">阅读主线</div><h2>这篇文章不是“做小 HRNet”，而是在追问轻量高分辨率网络的瓶颈</h2>
+  <div class="grid three">
+    <div class="card blue reveal"><h3>1. 任务需要什么？</h3><p>人体姿态估计依赖精确空间位置，因此需要贯穿网络的高分辨率表征，而不是过早压缩到低分辨率。</p></div>
+    <div class="card reveal"><h3>2. 轻量网络缺什么？</h3><p>MobileNet、ShuffleNet 通过深度可分离卷积、分组和通道打乱降低计算，但通道间信息交换仍常依赖 1 × 1 卷积。</p></div>
+    <div class="card blue reveal"><h3>3. 作者的切入点</h3><p>把 Shuffle block 与 HRNet 结合能明显优于小型 HRNet；进一步用 conditional channel weighting 替代昂贵的 1 × 1 卷积。</p></div>
+  </div>
+  <div class="quote reveal" style="margin-top:22px">教学上可把全文理解为一条链：<span class="hl">高分辨率有用</span> → <span class="hl">直接轻量化有效</span> → <span class="hl">1 × 1 卷积太贵</span> → <span class="hl">用条件通道加权做信息交换</span>。</div>
+  <div class="source">来源：Abstract 与 Introduction，p.1-p.2</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">研究背景</div><h2>人体姿态估计的矛盾：空间精度与计算效率同时重要</h2>
+  <div class="grid wide-left">
+    <div class="card reveal"><h3>为什么要高分辨率？</h3><ul><li>关键点定位是位置敏感任务，手腕、脚踝、肘部等小区域需要细粒度空间信息。</li><li>HRNet 的思想是维持高分辨率分支，并让多分辨率分支反复交换信息。</li><li>这种设计在姿态估计、语义分割、检测等视觉任务中表现强，但通常计算量较大。</li></ul></div>
+    <div class="diagram reveal">
+      <div class="vflow">
+        <div class="node">输入图像</div>
+        <div class="node light">高分辨率特征<br><span class="muted">保留位置细节</span></div>
+        <div class="node light">多分辨率并行<br><span class="muted">补充语义上下文</span></div>
+        <div class="node orange">关键点热力图<br><span class="muted">预测每个关节点位置</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card warn reveal" style="margin-top:18px"><b>问题意识：</b>常见轻量网络降低空间分辨率或压缩计算，但姿态估计恰恰需要空间细节；因此作者研究“计算受限下的高分辨率模型”。</div>
+  <div class="source">来源：Introduction，p.1；HRNet 描述，p.3</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">核心问题与贡献</div><h2>作者想解决的核心问题</h2>
+  <div class="grid two">
+    <div class="card blue reveal"><h3>核心问题</h3><p class="lead">怎样构建一个在人体姿态估计上足够准确、同时参数量和 FLOPs 很低的高分辨率网络？</p><p>更具体地说：能否把 HRNet 的高分辨率优势与 ShuffleNet 的轻量 block 结合，并进一步去掉 1 × 1 卷积瓶颈？</p></div>
+    <div class="card reveal"><h3>三项贡献</h3><ul><li>提出 naive Lite-HRNet：将 ShuffleNet V2 的 shuffle block 直接用于小型 HRNet。</li><li>提出 Lite-HRNet：用 conditional channel weighting 替换 shuffle block 中昂贵的 1 × 1 卷积。</li><li>在 COCO、MPII 姿态估计上取得轻量模型中的优良精度-复杂度权衡，并推广到 Cityscapes 语义分割。</li></ul></div>
+  </div>
+  <div class="source">来源：Contributions，p.2</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">相关概念</div><h2>两块基础积木：Shuffle block 与 HRNet</h2>
+  <div class="compare">
+    <div class="card reveal"><h3>Shuffle block：轻量计算</h3><div class="flow" style="margin-top:12px"><div class="node gray">通道切分</div><div class="arrow">→</div><div class="node">1×1</div><div class="arrow">→</div><div class="node">3×3 DW</div><div class="arrow">→</div><div class="node">1×1</div></div><p>ShuffleNet V2 先切分通道，一部分经过 1 × 1 卷积、3 × 3 depthwise convolution、1 × 1 卷积，再拼接并 channel shuffle。</p></div>
+    <div class="vs">+</div>
+    <div class="card blue reveal"><h3>HRNet：高分辨率并行</h3><div class="branches"><div class="branch">1/4<br><small>高分辨率</small></div><div class="branch">1/8</div><div class="branch">1/16</div><div class="branch">1/32</div></div><p>HRNet 从高分辨率 stem 开始，逐步增加低分辨率分支；不同分辨率并行存在，并在每个 stage 内反复融合。</p></div>
+  </div>
+  <div class="card warn reveal" style="margin-top:18px"><b>直觉：</b>Shuffle block 降低单个 block 的计算；HRNet 维持定位所需的高分辨率。直接结合就是 naive Lite-HRNet。</div>
+  <div class="source">来源：Figure 1(a)、Figure 2 与 Section 3.1，p.2-p.3</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Naive Lite-HRNet</div><h2>第一步：直接把 Shuffle block 放进 Small HRNet</h2>
+  <div class="grid wide-right">
+    <div class="card reveal"><h3>替换策略</h3><ul><li>stem 中第二个 3 × 3 卷积替换为 shuffle block。</li><li>main body 中普通 residual blocks 全部替换为 shuffle blocks。</li><li>多分辨率融合中的普通卷积替换为 separable convolutions。</li></ul></div>
+    <div class="diagram reveal">
+      <svg viewBox="0 0 620 280" width="100%" height="260" role="img" aria-label="Naive Lite-HRNet 结构示意">
+        <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#1f5f99"/></marker></defs>
+        <rect x="20" y="110" width="100" height="56" rx="12" fill="#eef6fc" stroke="#83b9df" stroke-width="2"/><text x="70" y="144" text-anchor="middle" font-size="18" fill="#174c7c" font-weight="700">Stem</text>
+        <line x1="120" y1="138" x2="170" y2="138" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr)"/>
+        <g transform="translate(170,40)">
+          <rect x="0" y="0" width="118" height="42" rx="10" fill="#f6fbff" stroke="#bdd6ec"/><text x="59" y="27" text-anchor="middle" font-size="16">1/4 分支</text>
+          <rect x="0" y="62" width="118" height="42" rx="10" fill="#f6fbff" stroke="#bdd6ec"/><text x="59" y="89" text-anchor="middle" font-size="16">1/8 分支</text>
+          <rect x="0" y="124" width="118" height="42" rx="10" fill="#f6fbff" stroke="#bdd6ec"/><text x="59" y="151" text-anchor="middle" font-size="16">1/16 分支</text>
+          <rect x="0" y="186" width="118" height="42" rx="10" fill="#f6fbff" stroke="#bdd6ec"/><text x="59" y="213" text-anchor="middle" font-size="16">1/32 分支</text>
+        </g>
+        <line x1="300" y1="138" x2="350" y2="138" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr)"/>
+        <g transform="translate(350,35)">
+          <rect x="0" y="0" width="220" height="54" rx="12" fill="#fff7eb" stroke="#e0ad75"/><text x="110" y="34" text-anchor="middle" font-size="17" fill="#8a4e15">Shuffle blocks 替代残差块</text>
+          <rect x="0" y="80" width="220" height="54" rx="12" fill="#fff7eb" stroke="#e0ad75"/><text x="110" y="114" text-anchor="middle" font-size="17" fill="#8a4e15">Separable conv 做融合</text>
+          <rect x="0" y="160" width="220" height="54" rx="12" fill="#eef6fc" stroke="#83b9df"/><text x="110" y="194" text-anchor="middle" font-size="17" fill="#174c7c">输出关键点热力图</text>
+        </g>
+      </svg>
+      <div class="caption">简化重画：原文 Figure 2 与 Section 3.1 的结构逻辑。</div>
+    </div>
+  </div>
+  <div class="source">来源：Section 3.1，p.3</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">瓶颈诊断</div><h2>为什么 1 × 1 卷积在轻量网络里反而很贵？</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>1 × 1 卷积的作用</h3><p>在每个空间位置上，1 × 1 卷积本质上做一次跨通道矩阵-向量乘法：</p><div class="formula">Y = W ⊗ X</div><p>它的价值是跨通道交换信息；但代价随通道数 C 呈二次增长。</p></div>
+    <div class="card blue reveal"><h3>复杂度对比</h3><div class="formula">1 × 1 卷积：Θ(C²)<br>3 × 3 depthwise 卷积：Θ(9C)</div><p>在 shuffle block 中两个 1 × 1 卷积的复杂度约为 Θ(2C²)，当 C &gt; 5 时通常大于 depthwise 卷积。</p></div>
+  </div>
+  <div class="card warn reveal" style="margin-top:18px"><b>关键矛盾：</b>1 × 1 卷积承担通道信息交换，但它是轻量模型中的主要计算瓶颈；不能简单删除，否则表示能力会下降。</div>
+  <div class="source">来源：Equation (1) 与 Section 3.2，p.3；Table 2，p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">核心方法</div><h2>Conditional Channel Weighting：用“条件权重”替代昂贵的 1 × 1 卷积</h2>
+  <div class="grid wide-left">
+    <div class="card reveal"><h3>先讲直觉</h3><p>不要让每个位置都做完整的 C × C 通道混合，而是让网络根据输入特征生成一个权重图，再对通道逐元素加权：</p><div class="formula">Y<sub>s</sub> = W<sub>s</sub> ⊙ X<sub>s</sub></div><p>这里 W<sub>s</sub> 不是固定参数，而是由输入特征计算出来的条件权重。</p></div>
+    <div class="diagram reveal"><h3>核心变化</h3><div class="vflow"><div class="node gray">原 shuffle block<br>1×1 conv → DWConv → 1×1 conv</div><div class="node orange">瓶颈：1×1 conv 负责通道交换但计算昂贵</div><div class="node">Lite-HRNet<br>条件通道加权 + DWConv + channel shuffle</div><div class="node light">权重作为信息桥梁：跨通道、跨分辨率交换信息</div></div></div>
+  </div>
+  <div class="source">来源：Figure 1(b)、Equation (2) 与 Section 3.2，p.3-p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">结构拆解</div><h2>CCW block 的三层含义：通道分支、跨分辨率权重、空间权重</h2>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 1120 410" width="100%" height="405" role="img" aria-label="CCW block 结构示意">
+      <defs><marker id="arr2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#1f5f99"/></marker></defs>
+      <rect x="30" y="165" width="115" height="58" rx="12" fill="#f1eee7" stroke="#c9c0b4" stroke-width="2"/><text x="87" y="199" text-anchor="middle" font-size="18" font-weight="700">输入 Xs</text>
+      <line x1="145" y1="194" x2="205" y2="194" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="205" y="135" width="130" height="118" rx="14" fill="#eef6fc" stroke="#83b9df" stroke-width="2"/><text x="270" y="178" text-anchor="middle" font-size="18" font-weight="700">通道切分</text><text x="270" y="208" text-anchor="middle" font-size="15" fill="#66737d">一半旁路</text><text x="270" y="231" text-anchor="middle" font-size="15" fill="#66737d">一半处理</text>
+      <line x1="335" y1="194" x2="395" y2="194" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="395" y="165" width="135" height="58" rx="12" fill="#fff7eb" stroke="#e0ad75" stroke-width="2"/><text x="462" y="199" text-anchor="middle" font-size="18" font-weight="700">3×3 DWConv</text>
+      <line x1="530" y1="194" x2="590" y2="194" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="590" y="78" width="180" height="70" rx="13" fill="#f6fbff" stroke="#83b9df" stroke-width="2"/><text x="680" y="112" text-anchor="middle" font-size="18" font-weight="700">跨分辨率权重 H</text><text x="680" y="136" text-anchor="middle" font-size="14" fill="#66737d">多分支特征生成 Ws</text>
+      <rect x="590" y="242" width="180" height="70" rx="13" fill="#edf6f0" stroke="#9ac3aa" stroke-width="2"/><text x="680" y="276" text-anchor="middle" font-size="18" font-weight="700">空间权重 F</text><text x="680" y="300" text-anchor="middle" font-size="14" fill="#66737d">GAP 聚合空间信息</text>
+      <line x1="680" y1="148" x2="680" y2="185" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <line x1="680" y1="242" x2="680" y2="207" stroke="#3c7a5a" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="620" y="178" width="120" height="46" rx="12" fill="#fffdf8" stroke="#cfd8dc" stroke-width="2"/><text x="680" y="207" text-anchor="middle" font-size="18" font-weight="700">⊙ 加权</text>
+      <line x1="740" y1="201" x2="805" y2="201" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="805" y="160" width="130" height="82" rx="14" fill="#eef6fc" stroke="#83b9df" stroke-width="2"/><text x="870" y="192" text-anchor="middle" font-size="18" font-weight="700">拼接</text><text x="870" y="219" text-anchor="middle" font-size="16">+ shuffle</text>
+      <line x1="935" y1="201" x2="995" y2="201" stroke="#1f5f99" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="995" y="172" width="95" height="58" rx="12" fill="#f1eee7" stroke="#c9c0b4" stroke-width="2"/><text x="1042" y="207" text-anchor="middle" font-size="18" font-weight="700">输出</text>
+    </svg>
+  </div>
+  <div class="grid three" style="margin-top:12px"><div class="card blue"><b>通道层面：</b>降低 1 × 1 卷积成本。</div><div class="card blue"><b>分辨率层面：</b>利用 HRNet 并行多分支天然可得的信息。</div><div class="card blue"><b>空间层面：</b>GAP 汇聚整幅特征图的空间上下文。</div></div>
+  <div class="source">来源：Figure 1(b) 与 Section 3.2，p.2-p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">跨分辨率权重</div><h2>跨分辨率权重 H：让权重成为多分支信息交换的桥</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>计算过程</h3><ul><li>在第 s 个 stage，有 s 个并行分辨率：X<sub>1</sub>, X<sub>2</sub>, …, X<sub>s</sub>。</li><li>对较高分辨率分支做 adaptive average pooling，使其对齐到最低分辨率。</li><li>拼接后经过 1 × 1 conv、ReLU、1 × 1 conv、sigmoid 得到各分支权重。</li><li>再把对应权重上采样回各自分辨率。</li></ul></div>
+    <div class="card blue reveal"><h3>公式化表达</h3><div class="formula">(W<sub>1</sub>, W<sub>2</sub>, …, W<sub>s</sub>) = H<sub>s</sub>(X<sub>1</sub>, X<sub>2</sub>, …, X<sub>s</sub>)</div><div class="formula small" style="font-size:20px">(X′<sub>1</sub>, X′<sub>2</sub>, …, X<sub>s</sub>) → Conv → ReLU → Conv → sigmoid → (W′<sub>1</sub>, …, W<sub>s</sub>)</div><p>每个权重向量接收来自所有分辨率、所有通道的信息，再用于本分支通道加权。</p></div>
+  </div>
+  <div class="source">来源：Equation (3)-(5)，p.3-p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">空间权重</div><h2>空间权重 F：用全局空间上下文调节每个通道</h2>
+  <div class="grid wide-left">
+    <div class="card reveal"><h3>空间权重的直觉</h3><p>跨分辨率权重强调多分支通道信息，空间权重则通过 global average pooling 汇聚本分支全部空间位置的信息。</p><div class="formula">w<sub>s</sub> = F<sub>s</sub>(X<sub>s</sub>)</div><div class="formula">X<sub>s</sub> → GAP → FC → ReLU → FC → sigmoid → w<sub>s</sub></div><p>得到的是对所有空间位置共享的通道权重。</p></div>
+    <div class="diagram reveal"><h3>两类权重的分工</h3><div class="vflow"><div class="node">跨分辨率权重 H<br><span class="muted">同一 pooling 区域内，跨分支、跨通道交换信息</span></div><div class="node green">空间权重 F<br><span class="muted">同一分辨率内，汇聚全图空间上下文</span></div><div class="node orange">共同作用<br><span class="muted">替代 1×1 卷积的部分信息交换角色</span></div></div></div>
+  </div>
+  <div class="source">来源：Equation (6) 与 Spatial weight computation，p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">完整网络</div><h2>Lite-HRNet 的网络实例：Lite-HRNet-18 与 Lite-HRNet-30</h2>
+  <table class="table reveal">
+    <thead><tr><th>部分</th><th>输出分辨率/分支</th><th>通道数</th><th>模块构成</th><th>Lite-HRNet-18</th><th>Lite-HRNet-30</th></tr></thead>
+    <tbody>
+      <tr><td>Stem</td><td>64 × 64</td><td>32</td><td>stride 2 的 3×3 conv + shuffle block</td><td>1</td><td>1</td></tr>
+      <tr><td>Stage 2</td><td>1/4, 1/8</td><td>40, 80</td><td>2 个 CCW block + 1 个 fusion block</td><td>2 modules</td><td>3 modules</td></tr>
+      <tr><td>Stage 3</td><td>1/4, 1/8, 1/16</td><td>40, 80, 160</td><td>2 个 CCW block + 1 个 fusion block</td><td>4 modules</td><td>8 modules</td></tr>
+      <tr><td>Stage 4</td><td>1/4, 1/8, 1/16, 1/32</td><td>40, 80, 160, 320</td><td>2 个 CCW block + 1 个 fusion block</td><td>2 modules</td><td>3 modules</td></tr>
+      <tr><td><b>复杂度</b></td><td colspan="3">输入 256 × 256 的结构表</td><td><b>273.4M FLOPs, 1.1M 参数</b></td><td><b>425.3M FLOPs, 1.8M 参数</b></td></tr>
+    </tbody>
+  </table>
+  <div class="card blue reveal" style="margin-top:18px">N 表示网络层数差异：Lite-HRNet-30 主要通过增加 stage 内 module 数提升能力，而不是显著增加宽度。</div>
+  <div class="source">来源：Table 1，p.4-p.5</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">复杂度分析</div><h2>用权重替代 1 × 1 卷积后，计算复杂度明显降低</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>示例 FLOPs 对比</h3><div class="barwrap">
+      <div class="barrow"><span>1×1 conv</span><div class="bar"><span style="width:100%"></span></div><b>12.5M</b></div>
+      <div class="barrow"><span>3×3 DWConv</span><div class="bar"><span style="width:17%"></span></div><b>2.1M</b></div>
+      <div class="barrow"><span>CCW 空间权重</span><div class="bar orange"><span style="width:2%"></span></div><b>0.25M</b></div>
+      <div class="barrow"><span>CCW 多分辨率</span><div class="bar orange"><span style="width:2%"></span></div><b>0.26M</b></div>
+      <div class="barrow"><span>完整 CCW</span><div class="bar orange"><span style="width:4%"></span></div><b>0.51M</b></div>
+    </div><p class="caption">示例输入：64 × 64 × 40 与 32 × 32 × 80。</p></div>
+    <div class="card blue reveal"><h3>为什么能省？</h3><ul><li>1 × 1 卷积复杂度随通道数呈 C² 增长。</li><li>条件通道加权的逐元素乘法主要是线性复杂度。</li><li>跨分辨率权重函数 H 在较小分辨率上计算，因此额外成本低。</li><li>作者报告：在给定示例中，CCW 可使 shuffle block 整体复杂度降低约 80%。</li></ul></div>
+  </div>
+  <div class="source">来源：Table 2 与 Introduction，p.1、p.4</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">实验设计</div><h2>实验设置：姿态估计为主，语义分割作为泛化验证</h2>
+  <div class="grid three">
+    <div class="card reveal"><h3>COCO 姿态估计</h3><ul><li>train2017：约 57K 图像、150K 人体实例。</li><li>val2017：5K 图像；test-dev2017：20K 图像。</li><li>17 个关键点；采用 OKS-based AP/AR。</li></ul></div>
+    <div class="card reveal"><h3>MPII 姿态估计</h3><ul><li>约 25K 图像，真实活动场景全身姿态标注。</li><li>超过 40K 人体实例。</li><li>使用 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6131222a0921514f54">[email&#160;protected]</a> 评估。</li></ul></div>
+    <div class="card reveal"><h3>Cityscapes 语义分割</h3><ul><li>30 类中 19 类用于分割。</li><li>训练/验证/测试分别为 2,975/500/1,525 张精标图像。</li><li>不使用 sliding-window 和 multi-scale 测试技巧。</li></ul></div>
+  </div>
+  <div class="card blue reveal" style="margin-top:18px"><b>训练与测试要点：</b>COCO 使用 top-down 两阶段范式，人体框来自 SimpleBaseline 提供的检测器；论文表格中的参数量与 FLOPs 不包含人体检测和关键点分组成本。</div>
+  <div class="source">来源：Section 4.1、4.4 与 Table 3/4 注释，p.5-p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">COCO val 结果</div><h2>在 COCO val 上，Lite-HRNet 用更低复杂度接近或超过常见轻量模型</h2>
+  <div class="grid wide-left">
+    <table class="table compact reveal">
+      <thead><tr><th>模型</th><th>输入</th><th>参数</th><th>GFLOPs</th><th>AP</th></tr></thead>
+      <tbody>
+        <tr><td>MobileNetV2 1×</td><td>256×192</td><td>9.6M</td><td>1.48</td><td>64.6</td></tr>
+        <tr><td>ShuffleNetV2 1×</td><td>256×192</td><td>7.6M</td><td>1.28</td><td>59.9</td></tr>
+        <tr><td>Small HRNet-W16</td><td>256×192</td><td>1.3M</td><td>0.54</td><td>55.2</td></tr>
+        <tr><td><b>Lite-HRNet-18</b></td><td>256×192</td><td><b>1.1M</b></td><td><b>0.20</b></td><td><b>64.8</b></td></tr>
+        <tr><td><b>Lite-HRNet-30</b></td><td>256×192</td><td><b>1.8M</b></td><td><b>0.31</b></td><td><b>67.2</b></td></tr>
+        <tr><td><b>Lite-HRNet-30</b></td><td>384×288</td><td><b>1.8M</b></td><td><b>0.70</b></td><td><b>70.4</b></td></tr>
+      </tbody>
+    </table>
+    <div class="card blue reveal"><h3>如何读这个结果？</h3><ul><li>Lite-HRNet-18 在 0.20 GFLOPs 下达到 64.8 AP，略高于 MobileNetV2 1× 的 64.6 AP，但计算量约为后者的 13.5%。</li><li>Lite-HRNet-30 在 0.31 GFLOPs 下达到 67.2 AP，较 ShuffleNetV2 1× 高 7.3 AP。</li><li>提高输入分辨率到 384×288 后，Lite-HRNet-30 达到 70.4 AP。</li></ul></div>
+  </div>
+  <div class="source">来源：Table 3，p.5</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">COCO test-dev 结果</div><h2>在 test-dev 上，Lite-HRNet-30 明显优于小型网络，但与大型 HRNet 仍有差距</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>小型网络对比</h3><table class="table compact"><thead><tr><th>模型</th><th>GFLOPs</th><th>参数</th><th>AP</th></tr></thead><tbody><tr><td>MobileNetV2 1×</td><td>3.33</td><td>9.8M</td><td>66.8</td></tr><tr><td>ShuffleNetV2 1×</td><td>2.87</td><td>7.6M</td><td>62.9</td></tr><tr><td>Small HRNet</td><td>1.21</td><td>1.3M</td><td>55.2</td></tr><tr><td><b>Lite-HRNet-30</b></td><td><b>0.70</b></td><td><b>1.8M</b></td><td><b>69.7</b></td></tr></tbody></table></div>
+    <div class="card blue reveal"><h3>大型网络参照</h3><table class="table compact"><thead><tr><th>模型</th><th>GFLOPs</th><th>参数</th><th>AP</th></tr></thead><tbody><tr><td>HRNetV1-W32</td><td>16.0</td><td>28.5M</td><td>74.9</td></tr><tr><td>HRNetV1-W48</td><td>32.9</td><td>63.6M</td><td>75.5</td></tr><tr><td>DARK HRNet-W48</td><td>32.9</td><td>63.6M</td><td>76.2</td></tr><tr><td><b>Lite-HRNet-30</b></td><td><b>0.70</b></td><td><b>1.8M</b></td><td><b>69.7</b></td></tr></tbody></table></div>
+  </div>
+  <div class="card warn reveal" style="margin-top:18px"><b>解释：</b>论文的主张不是击败所有大型模型，而是在轻量约束下提供更好的准确率-复杂度权衡。</div>
+  <div class="source">来源：Table 4，p.6-p.7</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">MPII 结果</div><h2>MPII 上的结论一致：更少 GFLOPs 获得更高 PCKh</h2>
+  <div class="grid wide-left">
+    <div class="card reveal"><h3>PCKh 与 GFLOPs</h3><div class="barwrap">
+      <div class="barrow"><span>MobileNetV2</span><div class="bar"><span style="width:98%"></span></div><b>85.4</b></div>
+      <div class="barrow"><span>MobileNetV3</span><div class="bar"><span style="width:95%"></span></div><b>84.3</b></div>
+      <div class="barrow"><span>ShuffleNetV2</span><div class="bar"><span style="width:90%"></span></div><b>82.8</b></div>
+      <div class="barrow"><span>Small HRNet</span><div class="bar"><span style="width:84%"></span></div><b>80.2</b></div>
+      <div class="barrow"><span>Lite-HRNet-18</span><div class="bar orange"><span style="width:99%"></span></div><b>86.1</b></div>
+      <div class="barrow"><span>Lite-HRNet-30</span><div class="bar orange"><span style="width:100%"></span></div><b>87.0</b></div>
+    </div></div>
+    <div class="card blue reveal"><h3>关键数字</h3><div class="metric"><span class="big-number">0.27</span><span class="label">GFLOPs：Lite-HRNet-18</span></div><div class="metric"><span class="big-number">86.1</span><span class="label"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a3f3e0e8cbe3938d96">[email&#160;protected]</a>：Lite-HRNet-18</span></div><div class="metric"><span class="big-number">87.0</span><span class="label"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ffafbcb497bfcfd1ca">[email&#160;protected]</a>：Lite-HRNet-30</span></div><p>Lite-HRNet-30 比 MobileNetV2、MobileNetV3、ShuffleNetV2 和 Small HRNet-W16 分别高 1.6、2.7、4.2、6.8 个 PCKh 点。</p></div>
+  </div>
+  <div class="source">来源：Table 5 与 Figure 4(b)，p.6-p.7</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">消融实验一</div><h2>Naive Lite-HRNet 证明：高分辨率设计对小模型也有价值</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>Small HRNet vs Naive Lite-HRNet</h3><table class="table compact"><thead><tr><th>模型</th><th>参数</th><th>COCO MFLOPs</th><th>AP</th><th>MPII PCKh</th></tr></thead><tbody><tr><td>Small HRNet-W16</td><td>1.3M</td><td>551.7</td><td>55.2</td><td>80.2</td></tr><tr><td>Naive Lite-HRNet-18</td><td>0.7M</td><td>194.8</td><td>62.5</td><td>85.3</td></tr><tr><td>Wider Naive Lite-HRNet-18</td><td>1.3M</td><td>311.1</td><td>65.7</td><td>86.8</td></tr></tbody></table></div>
+    <div class="card blue reveal"><h3>教学解释</h3><ul><li>直接把 shuffle block 放入 HRNet 后，AP 从 55.2 提升到 62.5，FLOPs 还大幅下降。</li><li>参数量接近时，wider naive Lite-HRNet 的 AP 达到 65.7，较 Small HRNet 高 10.5。</li><li>这说明“高分辨率模式 + 合适轻量 block”比简单缩小 HRNet 更有效。</li></ul></div>
+  </div>
+  <div class="source">来源：Table 6 与 Section 4.3，p.7</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">消融实验二</div><h2>CCW 的价值：不是简单删掉 1 × 1 卷积，而是用低成本方式补回信息交换</h2>
+  <table class="table compact reveal">
+    <thead><tr><th>模型</th><th>参数</th><th>COCO MFLOPs</th><th>COCO AP</th><th>MPII MFLOPs</th><th>MPII PCKh</th></tr></thead>
+    <tbody>
+      <tr><td>Wider Naive Lite-HRNet-18</td><td>1.3M</td><td>311.1</td><td>65.7</td><td>418.7</td><td>86.8</td></tr>
+      <tr><td>删 1 个 1×1 conv</td><td>1.1M</td><td>248.4</td><td>63.6</td><td>331.0</td><td>86.0</td></tr>
+      <tr><td>删 2 个 1×1 conv</td><td>0.9M</td><td>188.9</td><td>61.3</td><td>251.7</td><td>85.3</td></tr>
+      <tr><td><b>Lite-HRNet-18</b></td><td><b>1.1M</b></td><td><b>205.2</b></td><td><b>64.8</b></td><td><b>273.4</b></td><td><b>86.1</b></td></tr>
+      <tr><td><b>Lite-HRNet-30</b></td><td><b>1.8M</b></td><td><b>319.2</b></td><td><b>67.2</b></td><td><b>425.3</b></td><td><b>87.0</b></td></tr>
+    </tbody>
+  </table>
+  <div class="grid two" style="margin-top:16px"><div class="card blue reveal"><b>关键证据：</b>删掉两个 1×1 卷积使 AP 从 65.7 降到 61.3；加入 CCW 后，在只增加约 16M FLOPs 的情况下 AP 升到 64.8。</div><div class="card warn reveal"><b>结论：</b>1×1 卷积承担的信息交换确实重要；CCW 用更低计算成本部分补偿了这一作用。</div></div>
+  <div class="source">来源：Table 6 与 Section 4.3，p.7-p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">消融实验三</div><h2>空间权重与多分辨率权重都有效，组合效果最好</h2>
+  <div class="grid two">
+    <table class="table compact reveal">
+      <thead><tr><th>变体</th><th>参数</th><th>MFLOPs</th><th>COCO AP</th><th>MPII PCKh</th></tr></thead>
+      <tbody>
+        <tr><td>删 2 个 1×1 conv</td><td>0.9M</td><td>188.9</td><td>61.3</td><td>85.3</td></tr>
+        <tr><td>仅空间权重</td><td>0.9M</td><td>190.6</td><td>62.6</td><td>85.4</td></tr>
+        <tr><td>仅多分辨率权重</td><td>0.9M</td><td>203.5</td><td>63.0</td><td>85.8</td></tr>
+        <tr><td><b>完整 Lite-HRNet-18</b></td><td><b>1.1M</b></td><td><b>205.2</b></td><td><b>64.8</b></td><td><b>86.1</b></td></tr>
+      </tbody>
+    </table>
+    <div class="card blue reveal"><h3>如何解释？</h3><ul><li>空间权重：COCO AP +1.3，成本很低。</li><li>多分辨率权重：COCO AP +1.7，说明 HRNet 的并行分支不仅用于融合，也可用于生成更强权重。</li><li>两者结合：COCO AP +3.5，说明两类信息有互补性。</li><li>作者还报告交换空间权重与跨分辨率权重的顺序表现相近。</li></ul></div>
+  </div>
+  <div class="source">来源：Table 7 与 Section 4.3，p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">语义分割泛化</div><h2>Lite-HRNet 不只用于姿态估计，也能轻量迁移到语义分割</h2>
+  <div class="grid two">
+    <div class="card reveal"><h3>Cityscapes 结果</h3><table class="table compact"><thead><tr><th>模型</th><th>预训练</th><th>参数</th><th>GFLOPs</th><th>val</th><th>test</th></tr></thead><tbody><tr><td>HRNet-W16</td><td>Y</td><td>2.0M</td><td>7.8</td><td>68.6</td><td>-</td></tr><tr><td>MobileNetV3</td><td>Y</td><td>1.5M</td><td>9.1</td><td>72.4</td><td>72.6</td></tr><tr><td><b>Lite-HRNet-18</b></td><td><b>N</b></td><td><b>1.1M</b></td><td><b>1.95</b></td><td><b>73.8</b></td><td><b>72.8</b></td></tr><tr><td><b>Lite-HRNet-30</b></td><td><b>N</b></td><td><b>1.8M</b></td><td><b>3.02</b></td><td><b>76.0</b></td><td><b>75.3</b></td></tr></tbody></table></div>
+    <div class="card blue reveal"><h3>意义</h3><ul><li>语义分割同样需要空间细节，因此高分辨率表征仍有价值。</li><li>Lite-HRNet-30 以 3.02 GFLOPs 达到 75.3% test mIoU。</li><li>论文明确说明未使用 sliding-window 和 multi-scale evaluation 等耗时测试技巧。</li></ul></div>
+  </div>
+  <div class="source">来源：Section 4.4 与 Table 8，p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">论文结论</div><h2>作者结论：Lite-HRNet 的优势来自高分辨率设计与低成本信息交换的结合</h2>
+  <div class="grid two">
+    <div class="card blue reveal"><h3>作者直接支持的结论</h3><ul><li>naive Lite-HRNet 已经明显优于 MobileNet、ShuffleNet 与 Small HRNet 等轻量方案。</li><li>1 × 1 卷积在 shuffle block 中是计算瓶颈。</li><li>conditional channel weighting 能以更低复杂度承担跨通道、跨分辨率信息交换。</li><li>Lite-HRNet 在 COCO、MPII 和 Cityscapes 上表现出更好的复杂度-准确率权衡。</li></ul></div>
+    <div class="card reveal"><h3>文章贡献的本质</h3><p class="lead">不是发明一个完全新的高分辨率范式，而是把 HRNet 的多分辨率并行结构变成一种“权重生成资源”。</p><p>也就是说，多分支特征不只用于后续融合，还被用来生成 conditional weights，从而降低轻量 block 的跨通道信息交换成本。</p></div>
+  </div>
+  <div class="source">来源：Abstract、Contributions、Results，p.1-p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">批判性分析</div><h2>优点与局限：证据充分，但仍有未覆盖的问题</h2>
+  <div class="grid two">
+    <div class="card green reveal"><h3>优点</h3><ul><li>问题定位清楚：直接抓住轻量网络中 1 × 1 卷积成本高的矛盾。</li><li>方法与 HRNet 结构匹配：利用多分辨率分支生成权重，而不是额外堆叠复杂模块。</li><li>消融较完整：分别验证 naive 组合、删除 1 × 1 卷积、空间权重、多分辨率权重。</li><li>跨任务验证：姿态估计之外还测试语义分割。</li></ul></div>
+    <div class="card warn reveal"><h3>局限与谨慎点</h3><ul><li>论文主要报告 FLOPs 和参数量，未系统报告不同硬件上的真实延迟。</li><li>COCO 表格说明 FLOPs/参数不含人体检测与 keypoint grouping 成本，因此端到端开销需要另行评估。</li><li>部分对比模型使用 ImageNet 预训练，而 Lite-HRNet 多处标为从头训练；比较时需注意训练条件差异。</li><li><span class="hl">基于原文信息的推断：</span>权重由池化与门控生成，可能对极细局部差异的建模存在上限，仍需更多场景验证。</li></ul></div>
+  </div>
+  <div class="source">来源：Table 3/4/8 注释与实验设置，p.5-p.8；最后一条为推断</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">后续启示</div><h2>对后续研究与实践的启示</h2>
+  <div class="grid three">
+    <div class="card blue reveal"><h3>模型设计</h3><p>轻量化不等于简单缩小模型；应保留任务关键结构。对姿态估计和分割而言，高分辨率分支本身是重要 inductive bias。</p></div>
+    <div class="card reveal"><h3>算子替换</h3><p>如果 1 × 1 卷积主要承担信息交换，那么可以探索更低成本的条件权重、注意力或门控机制替代部分矩阵乘法。</p></div>
+    <div class="card blue reveal"><h3>评估方式</h3><p>实际部署还应补充延迟、内存访问、能耗、量化后精度、检测器端到端开销等指标。</p></div>
+  </div>
+  <div class="diagram reveal" style="margin-top:22px"><div class="flow"><div class="node">任务需求<br>高分辨率</div><div class="arrow">→</div><div class="node">结构选择<br>HRNet 多分支</div><div class="arrow">→</div><div class="node">瓶颈定位<br>1×1 conv</div><div class="arrow">→</div><div class="node orange">替代机制<br>CCW</div><div class="arrow">→</div><div class="node">部署评估<br>真实硬件</div></div></div>
+  <div class="source">来源：基于原文方法与实验结果的归纳；部署评估为后续研究推断</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">全文速记</div><h2>用一句话记住 Lite-HRNet</h2>
+  <div class="center" style="height:360px"><div class="quote reveal" style="font-size:30px;max-width:930px;text-align:left">Lite-HRNet 将 <span class="hl">HRNet 的高分辨率多分支结构</span> 与 <span class="hl">ShuffleNet 的轻量 block</span> 结合，并用 <span class="hl">条件通道加权</span> 替换昂贵的 1 × 1 卷积，使权重本身成为跨通道、跨分辨率信息交换的桥。</div></div>
+  <div class="grid three"><div class="card reveal"><b>背景：</b>姿态估计需要高分辨率。</div><div class="card reveal"><b>方法：</b>CCW 替代 1×1 卷积。</div><div class="card reveal"><b>证据：</b>COCO/MPII/Cityscapes 均显示优良权衡。</div></div>
+  <div class="source">来源：全文综合，p.1-p.8</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">参考来源</div><h2>引用信息</h2>
+  <div class="card reveal" style="margin-top:42px"><p><b>论文：</b>Changqian Yu, Bin Xiao, Changxin Gao, Lu Yuan, Lei Zhang, Nong Sang, Jingdong Wang. <i>Lite-HRNet: A Lightweight High-Resolution Network</i>. arXiv:2104.06403v1 [cs.CV], 13 Apr 2021.</p><p><b>主要依据：</b>论文 Abstract、Introduction、Approach、Experiments，以及 Figure 1-4、Table 1-8。</p><p><b>代码信息：</b>原文摘要说明代码和模型公开于 HRNet/Lite-HRNet GitHub 仓库。</p></div>
+  <div class="grid two" style="margin-top:22px"><div class="card blue reveal"><h3>关键表格</h3><p>Table 1：结构；Table 2：复杂度；Table 3-5：COCO/MPII 对比；Table 6-7：消融；Table 8：Cityscapes。</p></div><div class="card reveal"><h3>关键图</h3><p>Figure 1：shuffle block 与 CCW block；Figure 2：Small HRNet；Figure 3：COCO 可视化；Figure 4：复杂度-精度对比。</p></div></div>
+</section>
+
+</div>
+<div class="controls">
+  <button class="btn secondary" id="prevBtn">上一页</button>
+  <div class="counter" id="counter">1 / 1</div>
+  <button class="btn" id="nextBtn">下一页</button>
+  <button class="btn secondary" id="fsBtn">全屏</button>
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prev = document.getElementById('prevBtn');
+  const next = document.getElementById('nextBtn');
+  const fs = document.getElementById('fsBtn');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progressBar');
+  let index = 0;
+  function show(i){
+    index = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach((s,j)=>{s.classList.toggle('active',j===index);});
+    counter.textContent = (index+1) + ' / ' + slides.length;
+    progress.style.width = ((index+1)/slides.length*100) + '%';
+    prev.disabled = index===0; next.disabled = index===slides.length-1;
+    const hash = '#'+(index+1);
+    if(location.hash !== hash) history.replaceState(null,'',hash);
+  }
+  function fromHash(){ const n = parseInt(location.hash.replace('#',''),10); if(!isNaN(n)) show(n-1); else show(0); }
+  prev.addEventListener('click',()=>show(index-1));
+  next.addEventListener('click',()=>show(index+1));
+  fs.addEventListener('click',()=>{ if(!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } else { document.exitFullscreen && document.exitFullscreen(); } });
+  window.addEventListener('keydown',(e)=>{ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(index+1);} if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(index-1);} if(e.key==='Home'){show(0);} if(e.key==='End'){show(slides.length-1);} });
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

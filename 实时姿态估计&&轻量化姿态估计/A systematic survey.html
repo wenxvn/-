@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A systematic survey on human pose estimation - 中文精读课件</title>
+<style>
+:root{
+  --bg:#f3f0e8; --paper:#fbfaf6; --ink:#1f2933; --muted:#64748b; --blue:#1f5f99;
+  --blue2:#2f80c1; --line:#d8dee8; --soft:#e8f1f8; --soft2:#f0f5fa; --accent:#c4d8ea;
+  --warn:#7a4a17; --green:#2f6b57;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;}
+body{overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh;background:linear-gradient(135deg,#f5f2ea 0%,#eef3f8 100%)}
+.slide{position:absolute;inset:0;display:none;padding:4.2vh 5.2vw 6vh;opacity:0;transform:translateX(18px);transition:opacity .35s ease,transform .35s ease;}
+.slide.active{display:block;opacity:1;transform:translateX(0)}
+.slide::before{content:"";position:absolute;left:3.5vw;top:3vh;bottom:5vh;width:1px;background:linear-gradient(var(--blue),transparent);opacity:.22}
+.slide-inner{height:100%;max-width:1500px;margin:0 auto;background:rgba(251,250,246,.74);border:1px solid rgba(210,218,228,.65);box-shadow:0 20px 45px rgba(31,41,51,.08);border-radius:20px;padding:3.1vh 3.3vw;position:relative;overflow:hidden;}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4.1vw,62px);line-height:1.12;letter-spacing:-.02em;color:#153e63;font-weight:780}h2{font-size:clamp(26px,2.65vw,42px);line-height:1.18;color:#174c7d;font-weight:760;margin-bottom:2.2vh}h3{font-size:clamp(18px,1.55vw,25px);color:#1f5f99;margin-bottom:1vh}.subtitle{font-size:clamp(18px,1.65vw,26px);color:#334155;line-height:1.55;margin-top:2vh;max-width:1000px}.meta{font-size:clamp(13px,1.0vw,18px);color:#556577;line-height:1.55}.small{font-size:clamp(12px,.88vw,15px);color:var(--muted);line-height:1.5}.body{font-size:clamp(16px,1.18vw,21px);line-height:1.72;color:#263444}.body strong{color:#174c7d}.note{font-size:clamp(14px,1.05vw,18px);line-height:1.6;color:#415466;background:#f4f7fa;border-left:4px solid var(--blue2);padding:1.2vh 1.2vw;border-radius:10px}.footer{position:absolute;left:3.3vw;right:3.3vw;bottom:1.6vh;display:flex;justify-content:space-between;align-items:center;color:#7b8794;font-size:clamp(11px,.78vw,13px);border-top:1px solid rgba(203,213,225,.65);padding-top:.8vh}.source{color:#607286}.grid{display:grid;gap:1.6vw}.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}.card{background:rgba(255,255,255,.58);border:1px solid var(--line);border-radius:16px;padding:1.35vw;box-shadow:0 6px 18px rgba(30,60,90,.04)}.card.compact{padding:1vw}.card h3{display:flex;gap:.6vw;align-items:center}.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#174c7d;align-items:center;justify-content:center;font-weight:760;font-size:15px;flex:0 0 auto}.tag{display:inline-flex;align-items:center;border:1px solid #bdd5ea;background:#eef6fc;color:#205b89;border-radius:999px;padding:.28em .7em;font-weight:650;font-size:.92em;margin:.2em .35em .2em 0}.tag.green{border-color:#c7dfd5;background:#eef7f2;color:#2f6b57}.tag.warn{border-color:#e7d4b5;background:#fbf6ec;color:#7a4a17}.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:2.2vw;align-items:center}.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:2vw;align-items:start}.bullets{padding-left:1.1em;margin:.4vh 0 0}.bullets li{margin:.55vh 0;line-height:1.55}.kicker{color:#2f80c1;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:clamp(12px,.85vw,15px);margin-bottom:1vh}.section-title{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;flex-direction:column}.section-title h2{font-size:clamp(36px,4.5vw,64px)}.section-title .line{width:130px;height:4px;background:linear-gradient(90deg,var(--blue),#9ec5e6);border-radius:5px;margin:2vh 0}.big-stat{font-size:clamp(32px,4vw,64px);font-weight:780;color:#174c7d;line-height:1}.bar{height:12px;background:#e7edf5;border-radius:999px;overflow:hidden;margin-top:.8vh}.bar span{display:block;height:100%;background:linear-gradient(90deg,#1f5f99,#78aad1);border-radius:999px}.flow{display:flex;align-items:center;gap:1vw;flex-wrap:nowrap}.flow .box{background:#fff;border:1px solid #cdd9e5;border-radius:14px;padding:1.1vh 1vw;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#24445c;box-shadow:0 4px 12px rgba(24,67,107,.06)}.arrow{font-size:28px;color:#2f80c1;font-weight:700}.matrix{width:100%;border-collapse:collapse;font-size:clamp(13px,.98vw,17px);line-height:1.45;background:rgba(255,255,255,.55);border-radius:14px;overflow:hidden}.matrix th{background:#e8f1f8;color:#174c7d;text-align:left;padding:.75em .85em;border-bottom:1px solid #cbdcec}.matrix td{padding:.72em .85em;border-bottom:1px solid #e0e7ef;vertical-align:top}.matrix tr:last-child td{border-bottom:none}.svgbox{width:100%;min-height:260px;border:1px solid var(--line);background:#fffefb;border-radius:18px;padding:1vh;display:flex;align-items:center;justify-content:center}.svgbox svg{max-width:100%;height:auto}.diagram-title{font-weight:760;color:#174c7d;margin-bottom:.8vh}.quote{font-size:clamp(18px,1.35vw,23px);line-height:1.62;color:#243447;background:#eef6fc;border-left:5px solid #2f80c1;padding:1.4vh 1.4vw;border-radius:10px}.emph{color:#174c7d;font-weight:760}.ribbon{position:absolute;right:-80px;top:34px;transform:rotate(36deg);background:#d9e9f7;color:#174c7d;padding:10px 92px;font-weight:780;letter-spacing:.04em}.nav{position:fixed;right:2vw;bottom:2vh;display:flex;gap:10px;z-index:50;align-items:center}.nav button{border:1px solid #bac9d8;background:rgba(255,255,255,.82);color:#174c7d;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;box-shadow:0 5px 18px rgba(31,41,51,.08)}.nav button:hover{background:#eef6fc}.page-indicator{min-width:88px;text-align:center;color:#334155;font-weight:700;background:rgba(255,255,255,.8);border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px}.progress{position:fixed;left:0;right:0;top:0;height:6px;background:rgba(203,213,225,.5);z-index:70}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f5f99,#6ca7d6);transition:width .25s ease}.hint{position:fixed;left:2vw;bottom:2.4vh;color:#64748b;font-size:13px;z-index:40}.fade-in{animation:fadeIn .55s ease both}.fade-in:nth-child(2){animation-delay:.08s}.fade-in:nth-child(3){animation-delay:.16s}.fade-in:nth-child(4){animation-delay:.24s}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.center{text-align:center}.mt{margin-top:2vh}.mb{margin-bottom:2vh}.wide{grid-column:1/-1}.badge{font-weight:800;color:#174c7d;background:#dcecf8;border-radius:8px;padding:.1em .45em}.axis-label{font-size:12px;fill:#607286}.legend{display:flex;gap:1vw;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:.4em}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;background:#2f80c1}.dot.g{background:#2f6b57}.dot.o{background:#c27b2c}.dot.p{background:#8066b3}.mini-title{font-weight:760;color:#174c7d;margin-bottom:.5vh}.triad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2vw}.triad .card{min-height:22vh}.chapter{font-weight:800;color:#174c7d}.ref-list{font-size:clamp(13px,1vw,16px);line-height:1.55}.ref-list p{margin:.55vh 0}.large-list li{font-size:clamp(16px,1.2vw,21px);line-height:1.55;margin:1vh 0}
+@media (max-width:900px){.slide{padding:2vh 2vw 7vh}.slide-inner{padding:2vh 4vw}.grid2,.grid3,.grid4,.two-col,.split{grid-template-columns:1fr}.flow{flex-wrap:wrap}.footer{display:none}.hint{display:none}.nav{right:1vw}.svgbox{min-height:180px}h1{font-size:32px}h2{font-size:27px}.body{font-size:15px}}
+@media print{body{overflow:visible}.deck{height:auto}.slide{position:relative;display:block;opacity:1;transform:none;width:100vw;height:56.25vw;page-break-after:always}.nav,.progress,.hint{display:none}.slide-inner{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="progress"><span id="progressBar"></span></div>
+<div class="deck" id="deck">
+
+<section class="slide active"><div class="slide-inner">
+  <div class="ribbon">SURVEY</div>
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:center;max-width:1180px">
+    <div class="kicker fade-in">论文精读课件</div>
+    <h1 class="fade-in">A systematic survey on human pose estimation</h1>
+    <p class="subtitle fade-in">上游与下游任务、2D/3D 方法、轻量化模型、Transformer 方案与未来趋势</p>
+    <div class="meta mt fade-in">
+      Gao, Chen, Liu, Jin & Tian · Artificial Intelligence Review · 2025, 58:68 · DOI: 10.1007/s10462-024-11060-2<br/>
+      Accepted: 2024-11-30 · Published online: 2025-01-06
+    </div>
+  </div>
+  <div class="footer"><span>中文课堂讲义式 HTML 演示文稿</span><span class="source">来源：原文第 1 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>这篇综述的中心问题</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p>文章把 <strong>Human Pose Estimation, HPE（人体姿态估计）</strong> 定义为：从图像或视频中找到一组符合人体生物结构的关节点，用它们代表整个人体姿态。</p>
+      <p class="mt">作者不是只总结某一类模型，而是试图回答一个更大的问题：</p>
+      <div class="quote mt">HPE 技术在计算机视觉任务链中处在什么位置？它从传统建模走向深度学习后，形成了哪些主要路线、瓶颈与未来方向？</div>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 700 420" role="img" aria-label="HPE 中心问题图">
+        <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <rect x="250" y="155" width="200" height="110" rx="22" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/>
+        <text x="350" y="200" text-anchor="middle" font-size="28" fill="#174c7d" font-weight="700">HPE</text>
+        <text x="350" y="232" text-anchor="middle" font-size="18" fill="#476176">关节点 + 骨架 + 姿态</text>
+        <g fill="#fff" stroke="#c4d8ea" stroke-width="2">
+          <rect x="40" y="45" width="185" height="68" rx="15"/><rect x="475" y="45" width="185" height="68" rx="15"/>
+          <rect x="40" y="305" width="185" height="68" rx="15"/><rect x="475" y="305" width="185" height="68" rx="15"/>
+        </g>
+        <g fill="#174c7d" font-size="19" font-weight="700" text-anchor="middle">
+          <text x="132" y="86">上游任务</text><text x="568" y="86">方法路线</text><text x="132" y="346">数据与指标</text><text x="568" y="346">应用与未来</text>
+        </g>
+        <g stroke="#2f80c1" stroke-width="3" marker-end="url(#arr)" fill="none">
+          <path d="M225 83 C265 88 280 130 300 155"/><path d="M475 83 C435 88 420 130 400 155"/>
+          <path d="M225 338 C265 330 282 286 305 265"/><path d="M475 338 C435 330 418 286 395 265"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>核心概念：Human Pose Estimation</span><span class="source">来源：Introduction，原文第 1-2 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>文章贡献：它为什么不只是“模型列表”</h2>
+  <div class="grid grid3">
+    <div class="card fade-in"><h3><span class="num">1</span>更完整的分类维度</h3><p class="body">围绕方法类型、2D/3D 输出、单人/多人、阶段可分性、时间线索和多视角组织 HPE 方法。</p></div>
+    <div class="card fade-in"><h3><span class="num">2</span>把 HPE 放回任务链</h3><p class="body">向上连接目标检测、关键点检测；向下连接步态识别、动作识别等派生任务。</p></div>
+    <div class="card fade-in"><h3><span class="num">3</span>单列轻量化与 Transformer</h3><p class="body">把算力约束、模型部署和 Transformer 全局依赖建模作为重点讨论对象。</p></div>
+    <div class="card fade-in"><h3><span class="num">4</span>覆盖数据集与评价指标</h3><p class="body">不仅列出常用数据集，还强调拥挤场景、婴幼儿、艺术图像等特定任务数据。</p></div>
+    <div class="card fade-in"><h3><span class="num">5</span>给出发展方向</h3><p class="body">围绕遮挡拥挤、时间线索、轻量化、安全攻防、特定人群、AR/MR 等趋势展开。</p></div>
+    <div class="card fade-in"><h3><span class="num">6</span>补充伦理议题</h3><p class="body">讨论隐私保护、数据偏置、误用风险和透明性，扩展到技术部署层面。</p></div>
+  </div>
+  <div class="footer"><span>阅读提示：把本文看作“技术地图 + 研究议程”</span><span class="source">来源：Contribution，原文第 3-4 页；Ethics，原文第 50-51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>HPE 的基本表示：从“人”到“关键点图”</h2>
+  <div class="split">
+    <div class="body fade-in">
+      <h3>直觉</h3>
+      <p>人体姿态估计并不直接理解“跑步、康复、摔倒”，而是先把人体转化为可计算的几何结构：<span class="emph">关节点</span>、<span class="emph">骨骼连接</span>、<span class="emph">二维或三维坐标</span>。</p>
+      <h3 class="mt">结构</h3>
+      <ul class="bullets">
+        <li><strong>2D HPE：</strong>输出图像平面上的 x-y 坐标，数据标注相对容易，技术更成熟。</li>
+        <li><strong>3D HPE：</strong>增加深度维度，更贴近真实空间，但 3D 数据采集昂贵、标注困难。</li>
+        <li><strong>遮挡关键点：</strong>无论 2D 还是 3D，如何推断不可见关节都是持续挑战。</li>
+      </ul>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 620 440">
+        <rect x="30" y="35" width="240" height="350" rx="20" fill="#fff" stroke="#cbd5e1"/>
+        <text x="150" y="72" text-anchor="middle" font-size="21" fill="#174c7d" font-weight="700">图像/视频中的人</text>
+        <circle cx="150" cy="130" r="28" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/>
+        <line x1="150" y1="160" x2="150" y2="245" stroke="#1f5f99" stroke-width="5"/>
+        <line x1="150" y1="185" x2="95" y2="220" stroke="#1f5f99" stroke-width="5"/><line x1="150" y1="185" x2="205" y2="220" stroke="#1f5f99" stroke-width="5"/>
+        <line x1="150" y1="245" x2="105" y2="315" stroke="#1f5f99" stroke-width="5"/><line x1="150" y1="245" x2="205" y2="315" stroke="#1f5f99" stroke-width="5"/>
+        <path d="M290 210 L350 210" stroke="#2f80c1" stroke-width="4" marker-end="url(#arr2)"/><defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <rect x="370" y="35" width="220" height="350" rx="20" fill="#f8fbfd" stroke="#cbd5e1"/>
+        <text x="480" y="72" text-anchor="middle" font-size="21" fill="#174c7d" font-weight="700">姿态表示</text>
+        <g stroke="#2f80c1" stroke-width="5" stroke-linecap="round">
+          <line x1="480" y1="140" x2="480" y2="225"/><line x1="480" y1="170" x2="425" y2="210"/><line x1="480" y1="170" x2="535" y2="210"/><line x1="480" y1="225" x2="435" y2="300"/><line x1="480" y1="225" x2="530" y2="300"/>
+        </g>
+        <g fill="#174c7d"><circle cx="480" cy="118" r="10"/><circle cx="480" cy="140" r="9"/><circle cx="480" cy="170" r="9"/><circle cx="425" cy="210" r="9"/><circle cx="535" cy="210" r="9"/><circle cx="480" cy="225" r="9"/><circle cx="435" cy="300" r="9"/><circle cx="530" cy="300" r="9"/></g>
+        <text x="480" y="342" text-anchor="middle" font-size="17" fill="#607286">2D: (x,y) · 3D: (x,y,z)</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>关键困难：不可见关节、遮挡、数据标注、资源消耗</span><span class="source">来源：Introduction，原文第 1-2 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第一部分</div>
+  <h2>应用场景与任务链</h2>
+  <div class="line"></div>
+  <p class="subtitle center">HPE 不是孤立模型，而是许多视觉系统中的中间能力。</p>
+  <div class="footer"><span></span><span class="source">来源：第 2-3 章，原文第 4-10 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>应用版图：为什么姿态估计值得做</h2>
+  <div class="grid grid3">
+    <div class="card fade-in"><h3>医疗与康复</h3><p class="body">卧床患者姿态、CAREN 康复环境、多视角 3D 姿态等，用于疾病诊断、康复训练和动作评估。</p></div>
+    <div class="card fade-in"><h3>人机/人机协作</h3><p class="body">第一人称相机、机器人协作、意图识别都需要从部分可见身体推断整体姿态。</p></div>
+    <div class="card fade-in"><h3>健身与可穿戴</h3><p class="body">系统比较用户动作与标准姿态；边缘设备上需要在实时性和准确性之间取舍。</p></div>
+    <div class="card fade-in"><h3>设计与虚拟试衣</h3><p class="body">结合人体形状与姿态，使服装设计、试穿和制造更有效率。</p></div>
+    <div class="card fade-in"><h3>机器人模仿</h3><p class="body">机器人通过检测人体关节点并变换到世界坐标，实现更类人的模仿与响应。</p></div>
+    <div class="card fade-in"><h3>AR/MR 与远程训练</h3><p class="body">未来可把真实动作映射到虚拟环境，用于沉浸式交互、远程体育训练和医疗康复。</p></div>
+  </div>
+  <div class="footer"><span>应用的共性：姿态是把视觉输入转化为行为理解的桥梁</span><span class="source">来源：Application of HPE，原文第 4-7 页；Emerging technologies，原文第 50 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>HPE 在视觉任务链中的位置</h2>
+  <div class="svgbox fade-in" style="min-height:360px">
+    <svg viewBox="0 0 1100 430">
+      <defs><marker id="arr3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+      <text x="550" y="38" text-anchor="middle" font-size="26" fill="#174c7d" font-weight="700">上游任务 → HPE → 下游任务</text>
+      <g>
+        <rect x="70" y="110" width="220" height="90" rx="18" fill="#fff" stroke="#cbd5e1"/>
+        <text x="180" y="148" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">目标检测</text>
+        <text x="180" y="178" text-anchor="middle" font-size="16" fill="#607286">先找人/实例边界框</text>
+        <rect x="70" y="245" width="220" height="90" rx="18" fill="#fff" stroke="#cbd5e1"/>
+        <text x="180" y="283" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">关键点检测</text>
+        <text x="180" y="313" text-anchor="middle" font-size="16" fill="#607286">选择有意义点</text>
+      </g>
+      <rect x="430" y="172" width="250" height="115" rx="22" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/>
+      <text x="555" y="220" text-anchor="middle" font-size="30" fill="#174c7d" font-weight="800">HPE</text>
+      <text x="555" y="254" text-anchor="middle" font-size="17" fill="#476176">关节点坐标 + 骨架结构 + 时空信息</text>
+      <g>
+        <rect x="815" y="110" width="220" height="90" rx="18" fill="#fff" stroke="#cbd5e1"/>
+        <text x="925" y="148" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">步态识别</text>
+        <text x="925" y="178" text-anchor="middle" font-size="16" fill="#607286">身份/异常步态</text>
+        <rect x="815" y="245" width="220" height="90" rx="18" fill="#fff" stroke="#cbd5e1"/>
+        <text x="925" y="283" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">动作识别</text>
+        <text x="925" y="313" text-anchor="middle" font-size="16" fill="#607286">行为分类/预测</text>
+      </g>
+      <path d="M290 155 C350 155 370 205 430 215" stroke="#2f80c1" stroke-width="4" fill="none" marker-end="url(#arr3)"/>
+      <path d="M290 290 C350 290 370 250 430 242" stroke="#2f80c1" stroke-width="4" fill="none" marker-end="url(#arr3)"/>
+      <path d="M680 215 C735 205 760 155 815 155" stroke="#2f80c1" stroke-width="4" fill="none" marker-end="url(#arr3)"/>
+      <path d="M680 242 C735 250 760 290 815 290" stroke="#2f80c1" stroke-width="4" fill="none" marker-end="url(#arr3)"/>
+    </svg>
+  </div>
+  <div class="grid grid2 mt">
+    <div class="note fade-in">Top-down 多人 2D HPE 尤其依赖目标检测：先检测人，再对每个人做单人姿态估计。</div>
+    <div class="note fade-in">骨架序列可作为步态识别和动作识别的输入，因为骨架比外观轮廓更少受衣服和姿态变化干扰。</div>
+  </div>
+  <div class="footer"><span>任务链视角帮助理解为什么 HPE 的错误会向下游传播</span><span class="source">来源：Related technology，原文第 7-10 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第二部分</div>
+  <h2>2D 姿态估计：成熟主线</h2>
+  <div class="line"></div>
+  <p class="subtitle center">2D HPE 的核心问题：如何在图像平面上准确定位人体关键点。</p>
+  <div class="footer"><span></span><span class="source">来源：第 5 章，原文第 11-21 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>传统方法到深度学习：关键变化</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p><strong>传统方法</strong>通常将人体预先拆成多个部件，用图结构、可变形部件模型或图像块来匹配姿态。这类方法依赖人工先验，难以灵活适应视角、外观和动作变化。</p>
+      <p class="mt"><strong>深度学习方法</strong>把图像特征、关节关系和姿态输出放入神经网络中学习，逐步形成回归、热图、Top-down、Bottom-up、GCN、Transformer 等路线。</p>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 760 360">
+        <line x1="70" y1="200" x2="690" y2="200" stroke="#cbd5e1" stroke-width="5"/>
+        <g>
+          <circle cx="105" cy="200" r="14" fill="#1f5f99"/><text x="105" y="245" text-anchor="middle" font-size="17" fill="#174c7d" font-weight="700">1973</text><text x="105" y="100" text-anchor="middle" font-size="16" fill="#607286">图结构模型</text>
+          <circle cx="250" cy="200" r="14" fill="#1f5f99"/><text x="250" y="245" text-anchor="middle" font-size="17" fill="#174c7d" font-weight="700">2005-2011</text><text x="250" y="100" text-anchor="middle" font-size="16" fill="#607286">部件模型</text>
+          <circle cx="405" cy="200" r="14" fill="#2f80c1"/><text x="405" y="245" text-anchor="middle" font-size="17" fill="#174c7d" font-weight="700">2014</text><text x="405" y="100" text-anchor="middle" font-size="16" fill="#607286">DeepPose</text>
+          <circle cx="565" cy="200" r="14" fill="#2f80c1"/><text x="565" y="245" text-anchor="middle" font-size="17" fill="#174c7d" font-weight="700">2016+</text><text x="565" y="100" text-anchor="middle" font-size="16" fill="#607286">热图 / Hourglass</text>
+          <circle cx="675" cy="200" r="14" fill="#2f6b57"/><text x="675" y="245" text-anchor="middle" font-size="17" fill="#174c7d" font-weight="700">近年</text><text x="675" y="100" text-anchor="middle" font-size="16" fill="#607286">GCN / 视频 / Transformer</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>传统方法的问题：人工结构强、全局最优难、泛化弱</span><span class="source">来源：Conventional approaches，原文第 10-11 页；2D HPE，原文第 11-17 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>2D HPE 的总体分类</h2>
+  <div class="svgbox fade-in" style="min-height:430px">
+    <svg viewBox="0 0 1060 480">
+      <defs><marker id="arr4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+      <rect x="420" y="35" width="220" height="62" rx="17" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/>
+      <text x="530" y="75" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="800">2D HPE</text>
+      <rect x="115" y="165" width="250" height="70" rx="16" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="695" y="165" width="250" height="70" rx="16" fill="#fff" stroke="#cbd5e1"/>
+      <text x="240" y="207" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">单人 2D HPE</text>
+      <text x="820" y="207" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">多人 2D HPE</text>
+      <path d="M500 97 C420 125 340 145 270 165" stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr4)"/>
+      <path d="M560 97 C650 125 730 145 790 165" stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr4)"/>
+      <g fill="#f8fbfd" stroke="#cbd5e1">
+        <rect x="70" y="305" width="160" height="62" rx="14"/><rect x="260" y="305" width="160" height="62" rx="14"/>
+        <rect x="565" y="305" width="145" height="62" rx="14"/><rect x="735" y="305" width="145" height="62" rx="14"/><rect x="900" y="305" width="145" height="62" rx="14"/>
+      </g>
+      <g fill="#174c7d" font-size="18" font-weight="700" text-anchor="middle">
+        <text x="150" y="342">回归式</text><text x="340" y="342">热图式</text><text x="637" y="342">One-stage</text><text x="807" y="342">Top-down</text><text x="972" y="342">Bottom-up</text>
+      </g>
+      <g stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr4)">
+        <path d="M220 235 C195 260 170 280 150 305"/><path d="M260 235 C295 260 320 280 340 305"/>
+        <path d="M790 235 C720 260 665 280 637 305"/><path d="M820 235 C815 260 810 280 807 305"/><path d="M850 235 C905 260 950 280 972 305"/>
+      </g>
+      <text x="530" y="435" text-anchor="middle" font-size="18" fill="#607286">本文的一个细化点：多人 2D 方法除了 Top-down / Bottom-up，还单独增加 One-stage 类别。</text>
+    </svg>
+  </div>
+  <div class="footer"><span>分类不只是名词：它决定计算流程、误差来源和部署难度</span><span class="source">来源：Convolutional network-based 2D HPE，原文第 11-18 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>单人 2D：回归式 vs 热图式</h2>
+  <div class="grid grid2">
+    <div class="card fade-in">
+      <h3>回归式方法（Regression-based）</h3>
+      <div class="flow mt"><div class="box">图像</div><div class="arrow">→</div><div class="box">坐标回归网络</div><div class="arrow">→</div><div class="box">关键点坐标</div></div>
+      <ul class="body bullets mt">
+        <li>端到端，直接预测坐标。</li>
+        <li>训练速度较快，少量数据也能得到有效模型。</li>
+        <li>但空间泛化较弱，对图像质量和布局一致性更敏感。</li>
+      </ul>
+    </div>
+    <div class="card fade-in">
+      <h3>热图式方法（Heatmap-based）</h3>
+      <div class="flow mt"><div class="box">图像</div><div class="arrow">→</div><div class="box">热图</div><div class="arrow">→</div><div class="box">极值解码为坐标</div></div>
+      <ul class="body bullets mt">
+        <li>用高斯热图表示关键点位置概率。</li>
+        <li>空间泛化和坐标定位通常更强。</li>
+        <li>但解码、分辨率和计算复杂度会带来额外成本。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note mt fade-in">直觉：回归式像“直接报坐标”，热图式像“先画出可能区域，再找峰值”。后者更稳，但通常更重。</div>
+  <div class="footer"><span>典型模型：DeepPose、soft-argmax、Hourglass、HRNet 等</span><span class="source">来源：5.1.1-5.1.3，原文第 11-18 页；Fig.2-Fig.3，原文第 11 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>热图式路线为什么长期重要</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p>热图式方法把“坐标预测”改写成“像素级概率估计”。这使模型更容易表达不确定性，也更容易利用空间上下文。</p>
+      <ul class="bullets mt">
+        <li><strong>Hourglass：</strong>通过反复下采样/上采样捕获多尺度信息，并对中间热图监督。</li>
+        <li><strong>注意力与上下文：</strong>让网络利用整体-局部、邻域和关节之间的关系。</li>
+        <li><strong>HRNet：</strong>强调始终保留高分辨率特征，而不是只在末端恢复分辨率。</li>
+      </ul>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 680 430">
+        <defs><marker id="arr5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <text x="340" y="40" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">热图方法的三层逻辑</text>
+        <g>
+          <rect x="70" y="90" width="540" height="72" rx="18" fill="#fff" stroke="#cbd5e1"/><text x="340" y="134" text-anchor="middle" font-size="21" fill="#174c7d" font-weight="700">1. 关键点不是一个点，而是一个概率分布</text>
+          <rect x="70" y="195" width="540" height="72" rx="18" fill="#f8fbfd" stroke="#cbd5e1"/><text x="340" y="239" text-anchor="middle" font-size="21" fill="#174c7d" font-weight="700">2. 多尺度/高分辨率特征帮助找准局部位置</text>
+          <rect x="70" y="300" width="540" height="72" rx="18" fill="#eef6fc" stroke="#cbd5e1"/><text x="340" y="344" text-anchor="middle" font-size="21" fill="#174c7d" font-weight="700">3. 关节关系与上下文帮助推断遮挡点</text>
+        </g>
+        <path d="M340 162 L340 195" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr5)"/><path d="M340 267 L340 300" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr5)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>热图路线的代价：高分辨率依赖、计算量、坐标解码误差</span><span class="source">来源：5.1.2 与 5.3，原文第 12-18 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>多人 2D：One-stage、Top-down、Bottom-up</h2>
+  <table class="matrix fade-in">
+    <thead><tr><th>路线</th><th>基本流程</th><th>优势</th><th>主要风险</th></tr></thead>
+    <tbody>
+      <tr><td><strong>One-stage</strong></td><td>一次网络前向同时定位人体和关键点，常用中心点/偏移量表示姿态。</td><td>流程短，效率高，不依赖前置检测框。</td><td>整体精度通常弱于两阶段方法，极端动作和边缘关节更难。</td></tr>
+      <tr><td><strong>Top-down</strong></td><td>先检测每个人的边界框，再对每个框做单人姿态估计。</td><td>可利用成熟单人模型，细节学习能力强，精度高。</td><td>漏检和错误框会直接造成姿态丢失；人数多时计算成本升高。</td></tr>
+      <tr><td><strong>Bottom-up</strong></td><td>先找全图所有关键点，再把关键点分组到对应人体实例。</td><td>人数变化时计算量相对稳定，实时多人场景更有优势。</td><td>关键点分组复杂，拥挤和遮挡时容易错配。</td></tr>
+    </tbody>
+  </table>
+  <div class="svgbox mt fade-in" style="min-height:180px">
+    <svg viewBox="0 0 1000 210">
+      <defs><marker id="arr6" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+      <g font-size="19" font-weight="700" fill="#174c7d" text-anchor="middle">
+        <rect x="40" y="55" width="140" height="70" rx="15" fill="#fff" stroke="#cbd5e1"/><text x="110" y="98">输入图像</text>
+        <rect x="270" y="35" width="170" height="52" rx="12" fill="#eef6fc" stroke="#cbd5e1"/><text x="355" y="68">检测人</text>
+        <rect x="500" y="35" width="170" height="52" rx="12" fill="#eef6fc" stroke="#cbd5e1"/><text x="585" y="68">单人姿态</text>
+        <rect x="500" y="125" width="170" height="52" rx="12" fill="#f8fbfd" stroke="#cbd5e1"/><text x="585" y="158">关键点分组</text>
+        <rect x="790" y="55" width="160" height="70" rx="15" fill="#e8f1f8" stroke="#1f5f99"/><text x="870" y="98">多人姿态</text>
+      </g>
+      <path d="M180 70 L270 61" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr6)"/><path d="M440 61 L500 61" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr6)"/><path d="M670 61 L790 78" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr6)"/>
+      <path d="M180 110 C280 150 380 151 500 151" stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr6)"/><path d="M670 151 C730 145 750 115 790 105" stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr6)"/>
+      <text x="355" y="112" text-anchor="middle" font-size="15" fill="#607286">Top-down</text><text x="365" y="179" text-anchor="middle" font-size="15" fill="#607286">Bottom-up</text><text x="500" y="202" text-anchor="middle" font-size="15" fill="#607286">One-stage 省去显式预检测/后处理的部分步骤</text>
+    </svg>
+  </div>
+  <div class="footer"><span>这三类方法的核心差异是“先区分人，还是先找点”</span><span class="source">来源：5.2 与 5.3，原文第 13-21 页；Fig.4-Fig.5，原文第 14 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>Top-down：高精度背后的误差传播</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p>Top-down 的直觉很简单：先把每个人裁出来，再套用成熟的单人姿态模型。</p>
+      <ul class="bullets mt">
+        <li>代表方法包括 CPN、HRNet、结合时间线索的方法和 GCN 精修方法。</li>
+        <li>优点是能学习人体细节，常得到较高精度。</li>
+        <li>缺点是<strong>第一阶段检测错误不可逆</strong>：框漏掉了，人也就没有姿态；框不准，姿态也会偏。</li>
+        <li>人数增加时，每个检测框都要估计一次，实时性下降。</li>
+      </ul>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 680 400">
+        <defs><marker id="arr7" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <rect x="55" y="70" width="160" height="80" rx="15" fill="#fff" stroke="#cbd5e1"/><text x="135" y="116" text-anchor="middle" font-size="19" fill="#174c7d" font-weight="700">图像</text>
+        <rect x="270" y="70" width="160" height="80" rx="15" fill="#fff" stroke="#cbd5e1"/><text x="350" y="105" text-anchor="middle" font-size="19" fill="#174c7d" font-weight="700">检测框</text><text x="350" y="130" text-anchor="middle" font-size="14" fill="#607286">可能漏检/偏移</text>
+        <rect x="485" y="70" width="160" height="80" rx="15" fill="#e8f1f8" stroke="#1f5f99"/><text x="565" y="105" text-anchor="middle" font-size="19" fill="#174c7d" font-weight="700">单人 HPE</text><text x="565" y="130" text-anchor="middle" font-size="14" fill="#607286">每人执行一次</text>
+        <path d="M215 110 L270 110" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr7)"/><path d="M430 110 L485 110" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr7)"/>
+        <rect x="165" y="235" width="350" height="90" rx="18" fill="#fff6eb" stroke="#e2c391"/>
+        <text x="340" y="270" text-anchor="middle" font-size="20" fill="#7a4a17" font-weight="700">误差传播链</text>
+        <text x="340" y="300" text-anchor="middle" font-size="16" fill="#7a4a17">检测框错误 → 裁剪区域错误 → 关键点偏移或缺失</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>Top-down 的精度优势依赖检测器质量</span><span class="source">来源：5.2.2 与 5.3，原文第 15-21 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>Bottom-up：实时多人场景中的分组难题</h2>
+  <div class="two-col">
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 650 410">
+        <text x="325" y="38" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">先找点，再组人</text>
+        <g fill="#2f80c1"><circle cx="130" cy="110" r="10"/><circle cx="160" cy="165" r="10"/><circle cx="105" cy="215" r="10"/><circle cx="190" cy="215" r="10"/><circle cx="150" cy="280" r="10"/></g>
+        <g fill="#2f6b57"><circle cx="450" cy="110" r="10"/><circle cx="420" cy="165" r="10"/><circle cx="395" cy="220" r="10"/><circle cx="475" cy="220" r="10"/><circle cx="430" cy="290" r="10"/></g>
+        <g fill="#c27b2c"><circle cx="310" cy="135" r="10"/><circle cx="330" cy="190" r="10"/><circle cx="285" cy="245" r="10"/><circle cx="365" cy="245" r="10"/><circle cx="335" cy="315" r="10"/></g>
+        <g stroke="#cbd5e1" stroke-width="3" stroke-dasharray="5 5">
+          <line x1="160" y1="165" x2="330" y2="190"/><line x1="330" y1="190" x2="420" y2="165"/><line x1="190" y1="215" x2="285" y2="245"/><line x1="365" y1="245" x2="395" y2="220"/>
+        </g>
+        <text x="325" y="370" text-anchor="middle" font-size="17" fill="#607286">拥挤时，关键点之间的“归属关系”比单点定位更难</text>
+      </svg>
+    </div>
+    <div class="body fade-in">
+      <p>Bottom-up 方法适合多人实时估计，因为模型不需要随着人数增加而重复运行。</p>
+      <ul class="bullets mt">
+        <li><strong>OpenPose</strong>提出 Part Affinity Fields，用向量描述两点之间的肢体连接。</li>
+        <li>后续方法引入图聚类、知识蒸馏、尺度自适应热图、分组级关系和嵌入约束。</li>
+        <li>核心瓶颈是<strong>关键点分组</strong>：遮挡、人群重叠、多尺度会导致把 A 的手接到 B 的身体上。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Bottom-up 牺牲一部分分组复杂性，换取多人场景的计算稳定性</span><span class="source">来源：5.2.3 与 5.3，原文第 16-22 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第三部分</div>
+  <h2>3D 姿态估计：更真实，也更困难</h2>
+  <div class="line"></div>
+  <p class="subtitle center">3D HPE 的关键挑战：深度不确定、3D 标注昂贵、从图像恢复真实空间结构困难。</p>
+  <div class="footer"><span></span><span class="source">来源：第 6 章，原文第 21-27 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>3D HPE 的两种输出表示</h2>
+  <div class="grid grid2">
+    <div class="card fade-in">
+      <h3>Implicit-volume：隐式体积/骨架坐标</h3>
+      <p class="body">直接用 3D 坐标系统表示骨架：每个关节是 (x,y,z)，关节之间是线性连接。</p>
+      <div class="svgbox mt" style="min-height:180px"><svg viewBox="0 0 360 210"><g stroke="#2f80c1" stroke-width="5"><line x1="180" y1="60" x2="180" y2="120"/><line x1="180" y1="85" x2="130" y2="115"/><line x1="180" y1="85" x2="230" y2="115"/><line x1="180" y1="120" x2="145" y2="175"/><line x1="180" y1="120" x2="220" y2="175"/></g><g fill="#174c7d"><circle cx="180" cy="45" r="9"/><circle cx="180" cy="60" r="8"/><circle cx="180" cy="85" r="8"/><circle cx="130" cy="115" r="8"/><circle cx="230" cy="115" r="8"/><circle cx="180" cy="120" r="8"/><circle cx="145" cy="175" r="8"/><circle cx="220" cy="175" r="8"/></g><text x="180" y="202" text-anchor="middle" font-size="15" fill="#607286">关节坐标 + 骨架连接</text></svg></div>
+      <p class="small mt">优点：参数少，可借助成熟 2D 技术；不足：难以满足虚拟现实、游戏等对人体表面和形状的需求。</p>
+    </div>
+    <div class="card fade-in">
+      <h3>Apparent-volume：显式体积/网格人体</h3>
+      <p class="body">用人体表面、网格或参数化模型表示姿态与形状，更接近“可渲染”的人体。</p>
+      <div class="svgbox mt" style="min-height:180px"><svg viewBox="0 0 360 210"><ellipse cx="180" cy="105" rx="70" ry="95" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/><path d="M120 70 C170 95 210 95 240 70M110 120 C160 145 210 145 250 120M130 30 C155 120 150 160 135 195M230 30 C205 120 210 160 225 195" stroke="#9ec5e6" stroke-width="2" fill="none"/><circle cx="180" cy="50" r="25" fill="#fff" stroke="#1f5f99"/><text x="180" y="202" text-anchor="middle" font-size="15" fill="#607286">网格/形状/表面信息</text></svg></div>
+      <p class="small mt">优点：完整表达人体信息；不足：参数多、非线性回归难，遮挡或破碎关键点时鲁棒性不足。</p>
+    </div>
+  </div>
+  <div class="footer"><span>选择表示方式就是选择“骨架估计”还是“人体建模”</span><span class="source">来源：6 与 6.3，原文第 21-27 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>3D 单人：One-stage 与 2D-to-3D</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <h3>One-stage：从图像直接到 3D</h3>
+      <p>优点是端到端、保留原始图像信息；难点是从单图恢复深度不确定，且中间信息损失可能导致精度低。</p>
+      <h3 class="mt">2D-to-3D：先做 2D，再提升到 3D</h3>
+      <p>利用成熟 2D HPE 降低难度，并通过时间序列、多视角几何、图卷积、骨长约束等补充 3D 信息。但第一阶段 2D 网络也可能丢失对 3D 有用的图像线索。</p>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 760 420">
+        <defs><marker id="arr8" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <text x="380" y="38" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">两种流程</text>
+        <g font-size="17" fill="#174c7d" font-weight="700" text-anchor="middle">
+          <rect x="55" y="95" width="150" height="65" rx="14" fill="#fff" stroke="#cbd5e1"/><text x="130" y="135">图像/视频</text>
+          <rect x="285" y="95" width="170" height="65" rx="14" fill="#eef6fc" stroke="#cbd5e1"/><text x="370" y="135">3D 网络</text>
+          <rect x="535" y="95" width="150" height="65" rx="14" fill="#e8f1f8" stroke="#1f5f99"/><text x="610" y="135">3D 姿态</text>
+          <rect x="55" y="255" width="150" height="65" rx="14" fill="#fff" stroke="#cbd5e1"/><text x="130" y="295">图像/视频</text>
+          <rect x="260" y="255" width="140" height="65" rx="14" fill="#f8fbfd" stroke="#cbd5e1"/><text x="330" y="295">2D HPE</text>
+          <rect x="450" y="255" width="140" height="65" rx="14" fill="#f8fbfd" stroke="#cbd5e1"/><text x="520" y="295">Lift / 回归</text>
+          <rect x="640" y="255" width="100" height="65" rx="14" fill="#e8f1f8" stroke="#1f5f99"/><text x="690" y="295">3D</text>
+        </g>
+        <g stroke="#2f80c1" stroke-width="3" marker-end="url(#arr8)"><path d="M205 128 L285 128"/><path d="M455 128 L535 128"/><path d="M205 288 L260 288"/><path d="M400 288 L450 288"/><path d="M590 288 L640 288"/></g>
+        <text x="380" y="198" text-anchor="middle" font-size="16" fill="#607286">One-stage：直接但困难</text>
+        <text x="380" y="365" text-anchor="middle" font-size="16" fill="#607286">2D-to-3D：借助成熟 2D，但有信息损失与误差传递</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>3D 的核心矛盾：真实空间更有用，但监督和几何更难</span><span class="source">来源：6.1.1 与 6.3，原文第 22-27 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>3D 方法常用的补偿信息</h2>
+  <div class="grid grid4">
+    <div class="card fade-in"><h3>时间线索</h3><p class="body">连续帧提供运动连续性，可用卷积、TCN、GRU 或 Transformer 捕获跨帧依赖。</p></div>
+    <div class="card fade-in"><h3>多视角几何</h3><p class="body">通过多视角关系和极线几何减少深度不确定性，也可生成辅助监督。</p></div>
+    <div class="card fade-in"><h3>图结构</h3><p class="body">把关节看作图节点、骨骼看作边，用 GCN/LCN 学习关节间关系。</p></div>
+    <div class="card fade-in"><h3>骨长与方向约束</h3><p class="body">利用人体骨长、骨向量、对称性等先验，约束 2D 到 3D 的提升过程。</p></div>
+  </div>
+  <div class="note mt fade-in">这些信息本质上都在补一个缺口：单张 RGB 图像中的 2D 外观并不能唯一决定 3D 姿态，模型需要额外的几何、时间或生理结构约束。</div>
+  <table class="matrix mt fade-in">
+    <thead><tr><th>补偿来源</th><th>解决的问题</th><th>可能代价</th></tr></thead>
+    <tbody><tr><td>时间序列</td><td>减少单帧歧义，推断遮挡关节</td><td>需要视频输入，跨帧对齐困难</td></tr><tr><td>多视角</td><td>提供几何约束与深度信息</td><td>采集设备和标定成本高</td></tr><tr><td>人体先验</td><td>约束不合理姿态</td><td>可能降低对特殊人群或异常姿态的适应性</td></tr></tbody>
+  </table>
+  <div class="footer"><span>本文多次强调 temporal、multi-view、bone constraint 和 graph 表示</span><span class="source">来源：6.1.1，原文第 23-25 页；Table 6，原文第 28-29 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第四部分</div>
+  <h2>轻量化与 Transformer</h2>
+  <div class="line"></div>
+  <p class="subtitle center">一条路线追求部署效率，另一条路线追求全局关系建模；二者共同回应“准确率之外”的问题。</p>
+  <div class="footer"><span></span><span class="source">来源：第 7-8 章，原文第 27-35 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>轻量化 HPE：为什么不只看准确率</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p>作者指出，很多模型在追求精度时消耗大量 GPU/CPU 资源，不利于技术迁移和广泛应用。因此 HPE 研究必须同时考虑模型大小、计算量、推理速度与硬件限制。</p>
+      <ul class="bullets mt">
+        <li><strong>移动服务：</strong>用户体验依赖实时响应。</li>
+        <li><strong>工业安全：</strong>动作是否规范需要快速提醒和纠正。</li>
+        <li><strong>智能驾驶/边缘设备：</strong>算力、功耗和延迟共同约束模型选择。</li>
+      </ul>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 640 400">
+        <text x="320" y="42" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">精度 - 速度 - 资源的三角权衡</text>
+        <polygon points="320,80 95,330 545,330" fill="#eef6fc" stroke="#1f5f99" stroke-width="3"/>
+        <text x="320" y="65" text-anchor="middle" font-size="20" fill="#174c7d" font-weight="700">Accuracy</text>
+        <text x="78" y="360" text-anchor="middle" font-size="20" fill="#174c7d" font-weight="700">Speed</text>
+        <text x="560" y="360" text-anchor="middle" font-size="20" fill="#174c7d" font-weight="700">Low Cost</text>
+        <circle cx="260" cy="245" r="18" fill="#2f80c1" opacity=".85"/><text x="322" y="250" font-size="18" fill="#334155">轻量模型寻找折中点</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>轻量化不是“简化版”，而是面向部署场景重新定义目标函数</span><span class="source">来源：Lightweight HPE，原文第 27-33 页；Table 8，原文第 32 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>轻量化常用技术路线</h2>
+  <div class="grid grid3">
+    <div class="card fade-in"><h3>轻量卷积与骨干网络</h3><p class="body">MobileNet 的深度可分离卷积、EfficientNet/EfficientDet、Lite-HRNet 等减少参数和计算。</p></div>
+    <div class="card fade-in"><h3>结构重设计</h3><p class="body">跨尺度卷积、轻量高分辨率分支、通道权重、较少冗余的高分辨率支路。</p></div>
+    <div class="card fade-in"><h3>知识迁移与任务改写</h3><p class="body">知识蒸馏、把坐标估计重写为横纵坐标分类等，降低训练或推理成本。</p></div>
+    <div class="card fade-in"><h3>NAS 自动搜索</h3><p class="body">在搜索空间中寻找网络宽度、深度、分辨率、连接方式的更优组合。</p></div>
+    <div class="card fade-in"><h3>边缘协同</h3><p class="body">将网络拆分到设备和边缘端执行，缓解端侧算力不足。</p></div>
+    <div class="card fade-in"><h3>场景化选择</h3><p class="body">高实时场景偏效率，高精度场景可接受更多参数和内存消耗。</p></div>
+  </div>
+  <div class="footer"><span>文章强调：速度和准确率通常难以完全兼得</span><span class="source">来源：第 7 章，原文第 27-33 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>NAS 在 HPE 中做什么</h2>
+  <div class="two-col">
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 700 410">
+        <defs><marker id="arr9" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <rect x="60" y="145" width="170" height="95" rx="18" fill="#fff" stroke="#cbd5e1"/><text x="145" y="180" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">搜索空间</text><text x="145" y="212" text-anchor="middle" font-size="15" fill="#607286">层/块/通道/核/拓扑</text>
+        <rect x="280" y="145" width="170" height="95" rx="18" fill="#e8f1f8" stroke="#1f5f99"/><text x="365" y="180" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">搜索策略</text><text x="365" y="212" text-anchor="middle" font-size="15" fill="#607286">随机/强化学习/梯度</text>
+        <rect x="500" y="145" width="170" height="95" rx="18" fill="#fff" stroke="#cbd5e1"/><text x="585" y="180" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">性能评价</text><text x="585" y="212" text-anchor="middle" font-size="15" fill="#607286">精度/复杂度/速度</text>
+        <path d="M230 193 L280 193" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr9)"/><path d="M450 193 L500 193" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr9)"/><path d="M585 240 C570 310 200 310 145 240" stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr9)"/>
+      </svg>
+    </div>
+    <div class="body fade-in">
+      <p><strong>Neural Architecture Search, NAS（神经架构搜索）</strong>不是人工手调网络，而是定义候选结构和评价标准，让算法寻找更适合任务和硬件约束的架构。</p>
+      <ul class="bullets mt">
+        <li><strong>ZoomNAS：</strong>面向全身、手、脸等不同尺度的 whole-body pose。</li>
+        <li><strong>AutoPose：</strong>在网络级和 cell 级搜索多尺度结构。</li>
+        <li><strong>ViPNAS：</strong>同时考虑空间 NAS 与时间 NAS，服务视频姿态估计。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>NAS 的三部分：搜索空间、搜索策略、性能评价</span><span class="source">来源：Fig.9 与第 7 章，原文第 31-33 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>Transformer-based HPE：它补了 CNN 的哪块短板</h2>
+  <div class="grid grid2">
+    <div class="card fade-in">
+      <h3>CNN 的优势与限制</h3>
+      <p class="body">CNN 擅长局部特征抽取和规则 2D 矩阵处理，但局部卷积天然受感受野限制，捕获远距离关节依赖需要堆叠或特殊设计。</p>
+    </div>
+    <div class="card fade-in">
+      <h3>Transformer 的优势与限制</h3>
+      <p class="body">Self-attention 可并行关注多个位置，捕获全局依赖，特别适合时间序列和多视角融合；但结构复杂、计算量大、超参数多且依赖大数据。</p>
+    </div>
+  </div>
+  <div class="svgbox mt fade-in" style="min-height:260px">
+    <svg viewBox="0 0 960 290">
+      <defs><marker id="arr10" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+      <rect x="55" y="75" width="190" height="110" rx="18" fill="#fff" stroke="#cbd5e1"/><text x="150" y="118" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">局部图像特征</text><text x="150" y="150" text-anchor="middle" font-size="15" fill="#607286">CNN</text>
+      <rect x="385" y="75" width="190" height="110" rx="18" fill="#e8f1f8" stroke="#1f5f99"/><text x="480" y="118" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">全局依赖</text><text x="480" y="150" text-anchor="middle" font-size="15" fill="#607286">Self-attention</text>
+      <rect x="715" y="75" width="190" height="110" rx="18" fill="#fff" stroke="#cbd5e1"/><text x="810" y="118" text-anchor="middle" font-size="22" fill="#174c7d" font-weight="700">姿态输出</text><text x="810" y="150" text-anchor="middle" font-size="15" fill="#607286">2D / 3D / 序列</text>
+      <path d="M245 130 L385 130" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr10)"/><path d="M575 130 L715 130" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr10)"/>
+      <text x="480" y="235" text-anchor="middle" font-size="18" fill="#607286">近期常见策略：CNN 提取局部特征 + Transformer 建模全局/时间关系</text>
+    </svg>
+  </div>
+  <div class="footer"><span>Transformer 带来全局依赖建模，但也带来资源消耗</span><span class="source">来源：第 8 章，原文第 34-35 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>Transformer HPE 的代表性用法</h2>
+  <table class="matrix fade-in">
+    <thead><tr><th>方法思路</th><th>解决的关键问题</th><th>文章中的代表例子</th></tr></thead>
+    <tbody>
+      <tr><td>空间/时间 Transformer</td><td>分别建模单帧关节空间关系与跨帧全局依赖</td><td>PoseFormer</td></tr>
+      <tr><td>多假设建模</td><td>2D 映射到 3D 时深度不唯一，生成多个可能姿态</td><td>MHFormer</td></tr>
+      <tr><td>多尺度 Transformer</td><td>融合 HRNet 等网络产生的多分辨率特征</td><td>MTNet</td></tr>
+      <tr><td>Token 设计</td><td>用视觉 token 与关键点 token 表达图像特征和关节信息</td><td>TokenPose、PPT、PRTR</td></tr>
+      <tr><td>纯 Transformer baseline</td><td>检验不依赖 CNN 主干时 Transformer 的姿态估计能力</td><td>ViTPose</td></tr>
+    </tbody>
+  </table>
+  <div class="note mt fade-in">作者的综合判断：Transformer 对长距离依赖、时间序列、多视角信息有优势；但实践中越来越多方法混合 CNN 与 Transformer，以同时利用局部纹理和全局关系。</div>
+  <div class="footer"><span>关键点：不是所有 Transformer 都一样，token、时间建模和多尺度融合是主要差异</span><span class="source">来源：Transformer-based HPE，原文第 34-35 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第五部分</div>
+  <h2>数据集与评价指标</h2>
+  <div class="line"></div>
+  <p class="subtitle center">数据决定模型能学到什么，指标决定研究者优化什么。</p>
+  <div class="footer"><span></span><span class="source">来源：第 9 章，原文第 36-42 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>数据集选择标准：不只是“越大越好”</h2>
+  <div class="grid grid4">
+    <div class="card compact fade-in"><h3>规模与质量</h3><p class="body">足够大、标注准确一致，降低过拟合风险。</p></div>
+    <div class="card compact fade-in"><h3>平衡性</h3><p class="body">避免某些类别过多、另一些类别过少。</p></div>
+    <div class="card compact fade-in"><h3>多样性</h3><p class="body">覆盖场景、背景、人物、姿态和遮挡。</p></div>
+    <div class="card compact fade-in"><h3>特定特征</h3><p class="body">婴幼儿、残障人群等需要任务专属数据。</p></div>
+    <div class="card compact fade-in"><h3>拥挤程度</h3><p class="body">2D 多人场景要能评估遮挡与多人处理能力。</p></div>
+    <div class="card compact fade-in"><h3>3D 完整性</h3><p class="body">3D 任务需深度、时空序列或人体模型信息。</p></div>
+    <div class="card compact fade-in"><h3>公开可用</h3><p class="body">方便社区复现和比较。</p></div>
+    <div class="card compact fade-in"><h3>法律伦理</h3><p class="body">需符合隐私保护、知情同意和数据安全。</p></div>
+  </div>
+  <div class="footer"><span>数据集的偏差会直接变成模型的偏差</span><span class="source">来源：Datasets and metrics，原文第 36 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>典型数据集：2D、3D 与专项场景</h2>
+  <table class="matrix fade-in">
+    <thead><tr><th>类型</th><th>代表数据集</th><th>主要用途/特点</th></tr></thead>
+    <tbody>
+      <tr><td>2D 单人/多人</td><td>LSP、FLIC、MPII、MS COCO、AI Challenger、PoseTrack</td><td>覆盖运动、电影、日常动作、复杂场景、视频跟踪与大规模关键点标注。</td></tr>
+      <tr><td>3D 姿态</td><td>Human3.6M、CMU Panoptic、MPI-INF-3DHP、MuCo-3DHP、MuPoTs-3D、AMASS</td><td>提供 3D 关节、动作捕捉、多视角、多场景或合成数据，支持 3D HPE。</td></tr>
+      <tr><td>拥挤/遮挡</td><td>OCHUMAN、OCPose、CrowdPose</td><td>重点评估严重遮挡、多人重叠和拥挤场景下的关键点识别。</td></tr>
+      <tr><td>婴幼儿</td><td>AggPose、MINI RGBD、SYRIP</td><td>面向婴儿运动障碍早期诊断和 RGB-D/合成婴儿姿态数据。</td></tr>
+      <tr><td>艺术图像</td><td>Poses of People in Art</td><td>面向艺术作品中人体姿态，强调风格差异和非真实图像域。</td></tr>
+    </tbody>
+  </table>
+  <div class="footer"><span>专项数据集说明 HPE 正从通用任务走向场景化任务</span><span class="source">来源：9.1-9.4，原文第 36-41 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>评价指标：每个指标在度量什么误差</h2>
+  <div class="grid grid2">
+    <div class="card fade-in"><h3>PCP：Percentage of Correct Parts</h3><p class="body">判断肢体两端点是否足够接近真实值。早期常用，但阈值受肢体长度影响。</p></div>
+    <div class="card fade-in"><h3>PDJ：Percentage of Detected Joints</h3><p class="body">用躯干直径作归一化参考，比 PCP 更稳定，但仍受归一化因子影响。</p></div>
+    <div class="card fade-in"><h3>PCK：Percentage of Correct Key-points</h3><p class="body">按实例尺寸或头部长度设阈值，统计关键点正确比例，鲁棒性更好。</p></div>
+    <div class="card fade-in"><h3>MPJPE / P-MPJPE</h3><p class="body">计算预测关节与真实关节的平均欧氏距离；P-MPJPE 先做刚性对齐，减少平移、缩放、旋转误差。</p></div>
+  </div>
+  <div class="note mt fade-in">指标选择会引导研究方向：2D 关键点更常用 PCK/mAP，3D 坐标误差更常用 MPJPE/P-MPJPE。</div>
+  <div class="footer"><span>理解指标比记住缩写更重要：它们定义“什么算预测正确”</span><span class="source">来源：Metrics，原文第 41-42 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner section-title">
+  <div class="kicker">第六部分</div>
+  <h2>挑战、趋势与批判性分析</h2>
+  <div class="line"></div>
+  <p class="subtitle center">文章最后把研究焦点从“已有模型”转向“下一步该解决什么”。</p>
+  <div class="footer"><span></span><span class="source">来源：第 10-12 章，原文第 42-51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>未来方向一：拥挤与遮挡仍是核心难题</h2>
+  <div class="two-col">
+    <div class="body fade-in">
+      <p>作者把拥挤关键点视为影响 HPE 性能的重要因素。拥挤点来自人与人之间的遮挡，也来自复杂动作中的自遮挡。</p>
+      <ul class="bullets mt">
+        <li>已有方法通过网络结构、算法鲁棒性、遮挡数据合成和标注改进来缓解问题。</li>
+        <li>但人工合成遮挡仍受人数和场景复杂性限制。</li>
+        <li>遮挡关键点识别仍是值得持续研究的问题。</li>
+      </ul>
+    </div>
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 650 400">
+        <text x="325" y="40" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">遮挡导致信息缺失</text>
+        <rect x="80" y="105" width="160" height="230" rx="24" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3" opacity=".8"/>
+        <rect x="225" y="90" width="160" height="245" rx="24" fill="#f8fbfd" stroke="#2f6b57" stroke-width="3" opacity=".78"/>
+        <rect x="370" y="115" width="160" height="220" rx="24" fill="#fff6eb" stroke="#c27b2c" stroke-width="3" opacity=".78"/>
+        <path d="M320 120 L320 310" stroke="#7a4a17" stroke-width="7" stroke-dasharray="8 8"/>
+        <text x="325" y="365" text-anchor="middle" font-size="17" fill="#607286">模型要从可见部分推断不可见关节</text>
+      </svg>
+    </div>
+  </div>
+  <div class="footer"><span>遮挡不是边缘场景，而是多人 HPE 的中心问题</span><span class="source">来源：10.1 Crowded scenes，原文第 43 页；Fig.10-Fig.11，原文第 43-44 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>未来方向二：时间线索需要“按场景建模”</h2>
+  <div class="two-col">
+    <div class="svgbox fade-in">
+      <svg viewBox="0 0 680 390">
+        <defs><marker id="arr11" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+        <text x="340" y="38" text-anchor="middle" font-size="24" fill="#174c7d" font-weight="700">连续帧提供运动上下文</text>
+        <g>
+          <rect x="55" y="130" width="110" height="85" rx="14" fill="#fff" stroke="#cbd5e1"/><text x="110" y="180" text-anchor="middle" font-size="18" fill="#174c7d" font-weight="700">t-1</text>
+          <rect x="220" y="120" width="120" height="105" rx="14" fill="#e8f1f8" stroke="#1f5f99"/><text x="280" y="180" text-anchor="middle" font-size="20" fill="#174c7d" font-weight="800">t</text>
+          <rect x="400" y="130" width="110" height="85" rx="14" fill="#fff" stroke="#cbd5e1"/><text x="455" y="180" text-anchor="middle" font-size="18" fill="#174c7d" font-weight="700">t+1</text>
+          <rect x="555" y="130" width="90" height="85" rx="14" fill="#f8fbfd" stroke="#cbd5e1"/><text x="600" y="180" text-anchor="middle" font-size="18" fill="#174c7d" font-weight="700">...</text>
+        </g>
+        <path d="M165 172 L220 172" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr11)"/><path d="M340 172 L400 172" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr11)"/><path d="M510 172 L555 172" stroke="#2f80c1" stroke-width="3" marker-end="url(#arr11)"/>
+        <text x="340" y="290" text-anchor="middle" font-size="18" fill="#607286">问题：走路、康复训练、跳舞的时间节律并不相同</text>
+      </svg>
+    </div>
+    <div class="body fade-in">
+      <p>文章认为，HPE 已经能较充分利用空间信息，但时间维度仍有很大发展空间。</p>
+      <ul class="bullets mt">
+        <li>许多方法通过相邻帧、间隔帧或序列融合获得时序信息。</li>
+        <li>但不同运动状态的时间特征不同：走路有周期，康复训练可能慢且不规则。</li>
+        <li>因此未来需要针对不同场景设计时间线索提取方式。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>时间线索不是简单“多放几帧”，而是运动模式建模</span><span class="source">来源：10.2 Temporal cues，原文第 43-45 页；Fig.12，原文第 44 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>未来方向三：轻量化、攻防与特定人群</h2>
+  <div class="triad">
+    <div class="card fade-in"><h3>轻量化模型</h3><p class="body">HPE 要进入移动端、工业安全和智能驾驶，必须减少参数、存储和计算，并优化边缘传输。</p></div>
+    <div class="card fade-in"><h3>模型攻防</h3><p class="body">CNN、GCN、Transformer 都可能遭遇网络攻击。作者认为 HPE 安全研究仍然较少，值得补足。</p></div>
+    <div class="card fade-in"><h3>特定人群与场景</h3><p class="body">婴儿、老人、学生、工人、舞者、艺术/电影/游戏人物都可能需要专门数据与模型。</p></div>
+  </div>
+  <div class="note mt fade-in">批判性理解：这些方向共同说明 HPE 的下一阶段不只是“在 COCO 上刷分”，而是面向真实部署、特定对象和安全可信的系统能力。</div>
+  <div class="footer"><span>未来研究方向从通用准确率扩展到部署、可信与场景适配</span><span class="source">来源：10.3-10.5，原文第 45-49 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>伦理与隐私：HPE 的非技术约束</h2>
+  <div class="grid grid2">
+    <div class="card fade-in"><h3>敏感视觉数据</h3><p class="body">HPE 依赖图像和视频，可能包含外貌、动作、身体状态等敏感个人信息，需要遵守数据保护法规并获得明确同意。</p></div>
+    <div class="card fade-in"><h3>匿名化与最小化</h3><p class="body">在可能情况下对面部或可识别信息进行模糊处理，减少隐私泄露风险。</p></div>
+    <div class="card fade-in"><h3>数据偏置</h3><p class="body">训练数据如果不能覆盖年龄、性别、族群和体型差异，模型可能对特定群体表现较差。</p></div>
+    <div class="card fade-in"><h3>误用与透明性</h3><p class="body">HPE 可能被用于未授权监控或生物信息收集，系统应限制滥用并向用户解释数据来源和预测方式。</p></div>
+  </div>
+  <div class="footer"><span>技术部署必须同时回答“能不能做”和“该不该这样做”</span><span class="source">来源：Ethics and privacy discussions，原文第 50-51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>文章结论：一张综合地图</h2>
+  <div class="svgbox fade-in" style="min-height:430px">
+    <svg viewBox="0 0 1080 470">
+      <defs><marker id="arr12" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2f80c1"/></marker></defs>
+      <rect x="410" y="185" width="260" height="100" rx="24" fill="#e8f1f8" stroke="#1f5f99" stroke-width="3"/>
+      <text x="540" y="228" text-anchor="middle" font-size="28" fill="#174c7d" font-weight="800">HPE 技术体系</text>
+      <text x="540" y="258" text-anchor="middle" font-size="16" fill="#607286">方法 · 数据 · 应用 · 未来</text>
+      <g fill="#fff" stroke="#cbd5e1"><rect x="75" y="70" width="230" height="72" rx="16"/><rect x="75" y="320" width="230" height="72" rx="16"/><rect x="775" y="70" width="230" height="72" rx="16"/><rect x="775" y="320" width="230" height="72" rx="16"/><rect x="425" y="45" width="230" height="72" rx="16"/><rect x="425" y="345" width="230" height="72" rx="16"/></g>
+      <g text-anchor="middle" fill="#174c7d" font-size="19" font-weight="700"><text x="190" y="114">上游/下游任务</text><text x="190" y="364">2D/3D 深度方法</text><text x="890" y="114">轻量化与 Transformer</text><text x="890" y="364">数据集与指标</text><text x="540" y="89">应用场景</text><text x="540" y="389">未来方向与伦理</text></g>
+      <g stroke="#2f80c1" stroke-width="3" fill="none" marker-end="url(#arr12)"><path d="M305 115 C360 145 390 175 420 205"/><path d="M305 350 C360 320 390 290 420 260"/><path d="M775 115 C720 145 690 175 660 205"/><path d="M775 350 C720 320 690 290 660 260"/><path d="M540 117 L540 185"/><path d="M540 345 L540 285"/></g>
+    </svg>
+  </div>
+  <div class="footer"><span>作者总结：本文覆盖应用、上游/下游、传统方法、深度方法、轻量化、Transformer、数据集、指标和未来方向</span><span class="source">来源：Summary，原文第 51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>对这篇综述的贡献评价</h2>
+  <div class="grid grid2">
+    <div class="card fade-in"><h3>优点一：覆盖面广</h3><p class="body">文章把 HPE 置于计算机视觉任务链中，覆盖应用、上游任务、下游任务、2D/3D、轻量化、Transformer、数据集、指标和伦理。</p></div>
+    <div class="card fade-in"><h3>优点二：分类维度较多</h3><p class="body">除常见 2D/3D、单人/多人外，还强调阶段可分性、时间线索、多视角、模型复杂度等维度。</p></div>
+    <div class="card fade-in"><h3>优点三：关注实际部署</h3><p class="body">轻量化、边缘设备、实时性、算力限制和特定场景数据集让综述不只停留在实验室 benchmark。</p></div>
+    <div class="card fade-in"><h3>优点四：未来方向较具体</h3><p class="body">未来方向不是笼统“提高准确率”，而是指向遮挡、时间、轻量化、安全、特定人群和 AR/MR。</p></div>
+  </div>
+  <div class="footer"><span>本页为基于原文信息的评价</span><span class="source">依据：Contribution，原文第 3-4 页；Summary，原文第 51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>批判性分析：阅读时需要保持的警惕</h2>
+  <div class="grid grid2">
+    <div class="card fade-in"><h3>1. “系统综述”的检索透明度有限</h3><p class="body">文章给出了未来方向统计的检索式，但对全文文献纳入/排除标准、数据库选择、质量评估流程说明较少。<span class="tag warn">基于原文信息的推断</span></p></div>
+    <div class="card fade-in"><h3>2. 覆盖面广带来深度不均</h3><p class="body">从应用到伦理、从 2D 到 3D、从 CNN 到 Transformer，范围很大；个别方法只能概述，难以展开技术细节。<span class="tag warn">推断</span></p></div>
+    <div class="card fade-in"><h3>3. 表格性能数字不宜直接横比</h3><p class="body">文章表格列出不同论文的性能，但数据集、输入尺寸、训练设置和指标可能不同，不能简单把数值当作统一排行榜。</p></div>
+    <div class="card fade-in"><h3>4. 特定人群方向很重要但证据仍少</h3><p class="body">作者指出针对年龄、身份、虚拟场景的专门方法数量不多，说明这是机会，也说明现有结论基础仍有限。</p></div>
+  </div>
+  <div class="footer"><span>评价重点：综述适合作为领域地图，但具体方法选择仍需回到原论文和实验设置</span><span class="source">依据：Table 1-8，原文第 18-32 页；Table 9-10，原文第 42 与 48 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>把文章转化为研究启示</h2>
+  <div class="grid grid3">
+    <div class="card fade-in"><h3>如果做算法</h3><p class="body">优先明确目标场景：单人/多人、2D/3D、图片/视频、精度优先/实时优先。不要在分类维度未定时直接选模型。</p></div>
+    <div class="card fade-in"><h3>如果做数据</h3><p class="body">关注遮挡、特殊人群、跨域风格和 3D 标注成本。数据集偏差可能比模型结构更限制真实效果。</p></div>
+    <div class="card fade-in"><h3>如果做系统</h3><p class="body">需要同时评估延迟、算力、隐私、用户同意、误用风险和下游任务误差传播。</p></div>
+  </div>
+  <div class="note mt fade-in">本文最有价值的阅读方式：把每一种方法放进“输入条件 → 输出表示 → 场景约束 → 误差来源 → 部署要求”的链条中理解。</div>
+  <div class="footer"><span>研究启示来自全文综合</span><span class="source">依据：原文第 1-51 页综合</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>最终要点</h2>
+  <ul class="large-list body fade-in">
+    <li><strong>HPE 的核心不是“识别动作”，而是先把人体转化为可计算的关节点结构。</strong></li>
+    <li><strong>2D HPE 更成熟，3D HPE 更贴近真实应用，但数据和深度恢复更难。</strong></li>
+    <li><strong>多人 HPE 的关键分歧是先找人还是先找点；遮挡和分组是长期难题。</strong></li>
+    <li><strong>轻量化、Transformer、时序信息、多视角与特定数据集代表近期扩展方向。</strong></li>
+    <li><strong>未来 HPE 研究需要从 benchmark 精度走向真实场景中的鲁棒、快速、安全与公平。</strong></li>
+  </ul>
+  <div class="footer"><span>课堂结论</span><span class="source">依据：Summary 与 Future direction，原文第 42-51 页</span></div>
+</div></section>
+
+<section class="slide"><div class="slide-inner">
+  <h2>来源信息</h2>
+  <div class="ref-list fade-in">
+    <p><strong>主文献：</strong>Gao, Z., Chen, J., Liu, Y., Jin, Y., & Tian, D. (2025). <em>A systematic survey on human pose estimation: upstream and downstream tasks, approaches, lightweight models, and prospects</em>. <em>Artificial Intelligence Review</em>, 58, Article 68.</p>
+    <p><strong>DOI：</strong>10.1007/s10462-024-11060-2</p>
+    <p><strong>出版信息：</strong>Accepted 30 November 2024; Published online 6 January 2025.</p>
+    <p><strong>作者机构：</strong>College of Intelligence and Computing, Tianjin University, Tianjin, China.</p>
+    <p><strong>版权：</strong>Open Access under Creative Commons Attribution 4.0 International License.</p>
+  </div>
+  <div class="note mt fade-in">本 HTML 演示文稿内容基于用户提供的 PDF 原文整理；涉及评价处已在页面中标注“推断”或“基于原文信息的评价”。</div>
+  <div class="footer"><span>完整引用信息</span><span class="source">来源：原文第 1 页与第 51-62 页</span></div>
+</div></section>
+
+</div>
+<div class="hint">键盘 ← / → 翻页 · F 全屏 · Home/End 跳转</div>
+<div class="nav">
+  <button id="prevBtn">上一页</button>
+  <div class="page-indicator" id="pageIndicator">1 / 1</div>
+  <button id="nextBtn">下一页</button>
+  <button id="fsBtn">全屏</button>
+</div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const progress=document.getElementById('progressBar');
+  const page=document.getElementById('pageIndicator');
+  let idx=0;
+  function show(i){
+    idx=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,n)=>s.classList.toggle('active',n===idx));
+    page.textContent=(idx+1)+' / '+slides.length;
+    progress.style.width=((idx+1)/slides.length*100)+'%';
+    document.title='['+(idx+1)+'/'+slides.length+'] A systematic survey on human pose estimation - 中文精读课件';
+  }
+  function next(){show(idx+1)} function prev(){show(idx-1)}
+  document.getElementById('nextBtn').addEventListener('click',next);
+  document.getElementById('prevBtn').addEventListener('click',prev);
+  document.getElementById('fsBtn').addEventListener('click',()=>{ if(!document.fullscreenElement){document.documentElement.requestFullscreen?.()} else {document.exitFullscreen?.()} });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+    if(e.key==='Home'){e.preventDefault();show(0)}
+    if(e.key==='End'){e.preventDefault();show(slides.length-1)}
+    if(e.key==='f'||e.key==='F'){e.preventDefault();document.getElementById('fsBtn').click()}
+  });
+  let touchStart=null;
+  document.addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX},{passive:true});
+  document.addEventListener('touchend',e=>{if(touchStart==null)return;let dx=e.changedTouches[0].clientX-touchStart;if(Math.abs(dx)>50){dx<0?next():prev()}touchStart=null},{passive:true});
+  show(0);
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

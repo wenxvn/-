@@ -1,0 +1,360 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A survey on deep learning for 2D and 3D human pose estimation - 中文精读 HTML PPT</title><style>
+:root{--bg:#f4f1e9;--paper:#fbfaf6;--ink:#25313a;--muted:#63717d;--blue:#2f6f9f;--blue2:#7aa6c2;--line:#c6d4df;--red:#d86161;--orange:#eaa16a;--green:#6e9a82;--shadow:0 18px 50px rgba(56,70,82,.13)}
+*{box-sizing:border-box} html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;overflow:hidden} body{display:flex;align-items:center;justify-content:center}.deck{position:relative;width:1280px;height:720px;transform-origin:center center;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}.slide{position:absolute;inset:0;padding:52px 72px 58px;background:linear-gradient(135deg,#fbfaf6 0%,#f2efe7 100%);opacity:0;transform:translateX(35px);pointer-events:none;transition:opacity .38s ease,transform .38s ease}.slide.active{opacity:1;transform:translateX(0);pointer-events:auto}.slide::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:rgba(47,111,159,.08)}h1{font-size:36px;line-height:1.2;margin:14px 0 28px;color:#1d5379;letter-spacing:.01em}h2{font-size:27px;margin:0 0 15px;color:#2f6f9f}h3{font-size:22px;margin:0 0 12px;color:#315c78}p,li{font-size:20px;line-height:1.55}ul{margin:0;padding-left:24px}.topline{position:absolute;top:20px;left:72px;right:72px;display:flex;justify-content:space-between;font-size:13px;color:#82909b;border-bottom:1px solid rgba(47,111,159,.18);padding-bottom:8px}.source{position:absolute;bottom:22px;left:72px;right:72px;font-size:13px;color:#7b8791}.cover{padding:68px 86px}.cover-grid{display:grid;grid-template-columns:1fr 430px;gap:60px;align-items:center;height:100%}.cover h1{font-size:54px;line-height:1.08;margin:18px 0;color:#174766}.eyebrow{font-size:19px;color:#2f6f9f;font-weight:700;letter-spacing:.08em}.subtitle{font-size:27px;color:#52616d;line-height:1.4}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}.meta span{padding:8px 13px;background:#eef3f8;border:1px solid #c7d4e2;border-radius:999px;font-size:15px;color:#315c78}.hero-skeleton{width:420px;height:460px}.twocol{display:grid;grid-template-columns:1.18fr 1fr;gap:28px;align-items:stretch}.twocol.compact{margin-top:22px;grid-template-columns:1fr 1fr}.panel,.card,.iconcard,.model,.smallcards>div,.compactcards>div,.formula>div,.agenda>div{background:rgba(255,255,255,.68);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 22px rgba(47,111,159,.06)}.panel.big{padding:28px}.stack{display:flex;flex-direction:column;gap:16px}.card{font-size:20px;line-height:1.5}.card b{color:#1d5379}.row.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:20px}.iconcard{text-align:center;min-height:260px}.icon{font-size:42px;margin:10px 0 14px}.iconcard p{font-size:18px}.callout{margin-top:26px;padding:18px 24px;border-left:6px solid var(--blue);background:#eef3f8;border-radius:14px;font-size:21px;line-height:1.55;color:#31515f}.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}.timeline>div{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;min-height:320px}.timeline>div::before{content:"";position:absolute;top:40px;left:-18px;width:18px;height:3px;background:var(--blue2)}.timeline>div:first-child::before{display:none}.timeline span{display:inline-block;background:#eef3f8;color:#2f6f9f;padding:6px 10px;border-radius:999px;font-size:15px;margin-bottom:18px}.timeline b{display:block;font-size:24px;color:#1d5379;margin-bottom:14px}.timeline p{font-size:18px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:26px}.compare>div{border:1px solid var(--line);border-radius:18px;padding:25px;background:#fff}.compare .good{border-top:7px solid var(--blue)}.compare .bad{border-top:7px solid var(--orange)}.compare.method>div{min-height:390px}.flow.horizontal{display:flex;align-items:center;gap:12px;margin:38px 0}.flow.vertical{display:flex;flex-direction:column;align-items:center;gap:10px}.flow.vertical.short{margin:0}.node{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-align:center;font-size:20px;line-height:1.35;min-width:170px}.node small{color:#687785}.node.accent{background:#e8f2f8;border-color:#7aa6c2;color:#1d5379;font-weight:700}.node.wide{width:860px}.arrow{font-size:30px;color:var(--blue)}.arrow.down{font-size:28px}.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.smallcards>div{font-size:18px;line-height:1.45;text-align:center}.smallcards b{color:#1d5379}.taxgrid{display:grid;grid-template-columns:140px repeat(4,1fr);gap:14px;margin-top:30px;align-items:stretch}.taxroot{background:#dfeefa;border:2px solid #7aa6c2;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#1d5379}.taxcol{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}.taxcol p{font-size:18px;margin:10px 0}.diagram{width:100%;height:360px}.modelgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px}.model p{font-size:18px;min-height:88px}.model span{display:block;background:#eef3f8;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:15px;color:#315c78}.datasetbar{display:flex;align-items:end;gap:14px;height:270px;margin-top:20px;border-left:2px solid #b8c8d5;border-bottom:2px solid #b8c8d5;padding:0 18px 12px}.datasetbar>div{height:calc(var(--w)*2.2px);flex:1;min-height:70px;background:linear-gradient(180deg,#7aa6c2,#2f6f9f);border-radius:14px 14px 6px 6px;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:space-between}.datasetbar b{font-size:18px}.datasetbar span{font-size:13px;line-height:1.25}.data{width:100%;border-collapse:separate;border-spacing:0 9px;font-size:17px}.data th{text-align:left;color:#315c78;font-size:17px;padding:10px 14px}.data td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;line-height:1.35}.data td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;color:#1d5379;font-weight:700}.data td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}.data.compact td{font-size:16px;padding:10px 12px}.mini{width:100%;height:170px}.mini rect,.mini circle{fill:#eef3f8;stroke:#7aa6c2;stroke-width:2}.mini path{stroke:#2f6f9f;stroke-width:4;fill:none}.mini text{font-size:20px;fill:#315c78}.pipe{display:flex;align-items:center;gap:10px;margin:20px 0;flex-wrap:wrap}.pipe span{background:#eef3f8;border:1px solid #c7d4e2;color:#315c78;border-radius:12px;padding:10px 12px;font-size:17px}.pipe b{color:#2f6f9f}.threecols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.threecols .panel p,.panel .weak{font-size:19px}.weak{color:#6d7680}.diagramline{display:flex;align-items:center;justify-content:center;gap:16px;margin:70px 0 42px}.diagramline.multi{margin:60px 0 38px}.cube{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 24px;text-align:center;font-size:23px;min-width:160px;box-shadow:0 8px 22px rgba(47,111,159,.06)}.cube small{font-size:16px;color:#687785}.cube.accent{background:#e8f2f8;border-color:#7aa6c2;color:#1d5379;font-weight:800}.formula>div h3{margin-bottom:10px}.formula>div p{font-size:17px;min-height:70px}.formula code{display:block;background:#eef3f8;color:#315c78;border-radius:10px;padding:10px;font-size:15px;white-space:normal}.appmap{position:relative;height:445px;margin-top:12px}.appmap .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:#2f6f9f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:var(--shadow)}.app{position:absolute;width:230px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;font-size:18px;line-height:1.4}.app b{color:#1d5379}.a1{left:100px;top:30px}.a2{right:105px;top:30px}.a3{left:70px;bottom:55px}.a4{right:70px;bottom:55px}.a5{left:50%;top:20px;transform:translateX(-50%)}.challengegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:45px}.challengegrid div{background:#fff;border:1px solid var(--line);border-radius:18px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;color:#1d5379;font-weight:700;padding:18px}.challengegrid div:nth-child(odd){background:#eef3f8}.compactcards>div p{font-size:18px}.agenda{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}.agenda>div{min-height:315px}.agenda b{display:flex;width:46px;height:46px;border-radius:50%;background:#2f6f9f;color:#fff;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px}.agenda p{font-size:18px}.finalgrid{display:grid;grid-template-columns:1.25fr .85fr;gap:28px;margin-top:60px}.refbox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;margin-top:40px}.refbox p{font-size:22px}.controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:20;background:rgba(251,250,246,.86);border:1px solid rgba(47,111,159,.22);backdrop-filter:blur(10px);padding:10px 14px;border-radius:999px}button{border:0;background:#2f6f9f;color:white;border-radius:999px;padding:9px 18px;font-size:16px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.counter{font-size:15px;color:#315c78;min-width:66px;text-align:center}.progress{position:fixed;left:0;top:0;height:5px;background:#2f6f9f;width:0;z-index:30;transition:width .25s}.hint{position:fixed;right:22px;bottom:24px;font-size:13px;color:#74828d}.slide.active .panel,.slide.active .card,.slide.active .iconcard,.slide.active .model,.slide.active .smallcards>div,.slide.active .compactcards>div,.slide.active .formula>div,.slide.active .timeline>div,.slide.active .compare>div,.slide.active .agenda>div{animation:fadeUp .55s ease both}.slide.active .panel:nth-child(2),.slide.active .card:nth-child(2),.slide.active .iconcard:nth-child(2),.slide.active .model:nth-child(2),.slide.active .smallcards>div:nth-child(2),.slide.active .timeline>div:nth-child(2){animation-delay:.08s}.slide.active .card:nth-child(3),.slide.active .iconcard:nth-child(3),.slide.active .model:nth-child(3),.slide.active .smallcards>div:nth-child(3),.slide.active .timeline>div:nth-child(3){animation-delay:.16s}.slide.active .iconcard:nth-child(4),.slide.active .model:nth-child(4),.slide.active .timeline>div:nth-child(4){animation-delay:.24s}@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media print{body{overflow:visible}.deck{transform:none!important;box-shadow:none}.slide{position:relative;opacity:1;transform:none;page-break-after:always}.controls,.progress,.hint{display:none}}
+</style></head><body><div class="progress" id="progress"></div><main class="deck" id="deck"><section class="slide cover">
+  <div class="cover-grid">
+    <div>
+      <div class="eyebrow">论文/综述精读</div>
+      <h1>A survey on deep learning for 2D and 3D human pose estimation</h1>
+      <p class="subtitle">深度学习人体姿态估计：2D、3D、数据集、方法谱系、评价指标与未来方向</p>
+      <div class="meta">
+        <span>Kappan, Sandoval, Meijering & Cruz</span>
+        <span>Artificial Intelligence Review, 2026</span>
+        <span>DOI: 10.1007/s10462-025-11430-4</span>
+      </div>
+    </div>
+    <svg class="hero-skeleton" viewBox="0 0 420 460" aria-label="human pose skeleton illustration">
+      <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <rect x="18" y="20" width="384" height="420" rx="28" fill="#eef3f8" stroke="#c7d4e2"/>
+      <g class="bones" filter="url(#glow)" stroke="#2f6f9f" stroke-width="9" stroke-linecap="round">
+        <line x1="210" y1="98" x2="210" y2="172"/><line x1="210" y1="172" x2="160" y2="232"/><line x1="210" y1="172" x2="265" y2="232"/>
+        <line x1="160" y1="232" x2="122" y2="300"/><line x1="265" y1="232" x2="302" y2="300"/>
+        <line x1="210" y1="172" x2="210" y2="268"/><line x1="210" y1="268" x2="165" y2="350"/><line x1="210" y1="268" x2="258" y2="350"/>
+        <line x1="165" y1="350" x2="132" y2="410"/><line x1="258" y1="350" x2="292" y2="410"/>
+      </g>
+      <g fill="#d86161" stroke="#fff" stroke-width="5">
+        <circle cx="210" cy="72" r="28"/><circle cx="210" cy="98" r="14"/><circle cx="210" cy="172" r="14"/>
+        <circle cx="160" cy="232" r="14"/><circle cx="265" cy="232" r="14"/><circle cx="122" cy="300" r="14"/><circle cx="302" cy="300" r="14"/>
+        <circle cx="210" cy="268" r="14"/><circle cx="165" cy="350" r="14"/><circle cx="258" cy="350" r="14"/><circle cx="132" cy="410" r="14"/><circle cx="292" cy="410" r="14"/>
+      </g>
+    </svg>
+  </div>
+  <div class="source">来源：封面与摘要，p.1</div>
+</section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>1. 这篇综述要回答什么问题？</h1>
+<div class="twocol">
+  <div class="panel big">
+    <h2>核心问题</h2>
+    <p>在深度学习推动下，人体姿态估计（Human Pose Estimation, HPE）已经从“找出人体关键点”发展为“在复杂真实场景中理解人体运动”。</p>
+    <p>作者关心的不只是模型准确率，而是：<b>2D 与 3D、图像与视频、单人与多人、数据集与评价指标、应用与挑战</b>如何共同构成这个领域。</p>
+  </div>
+  <div class="stack">
+    <div class="card"><b>研究对象</b><br/>基于深度学习的 2D/3D HPE</div>
+    <div class="card"><b>覆盖范围</b><br/>2010-2025 年相关方法、数据集与应用</div>
+    <div class="card"><b>综述特点</b><br/>统一分类、比较数据集优缺点、讨论新范式和未来方向</div>
+  </div>
+</div>
+<div class="source">来源：Abstract；Sect. 1.2，pp.1-4</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>2. 背景：HPE 为什么重要？</h1>
+<div class="row icons">
+  <div class="iconcard"><div class="icon">👁</div><h3>视觉理解</h3><p>从图像/视频中定位肩、肘、膝等人体关键点，是动作识别、行为理解的基础。</p></div>
+  <div class="iconcard"><div class="icon">🤖</div><h3>机器人交互</h3><p>机器人需要理解人的姿态和动作意图，才能安全协作。</p></div>
+  <div class="iconcard"><div class="icon">🏥</div><h3>医疗与护理</h3><p>用于康复训练、卧床患者监测、老年照护、婴儿安全监测。</p></div>
+  <div class="iconcard"><div class="icon">🏃</div><h3>运动分析</h3><p>评估动作质量、辅助训练、预防损伤、支持裁判辅助。</p></div>
+</div>
+<div class="callout">直觉：HPE 把人的身体转化为可计算的“关键点图”，让模型能够分析姿态、运动和交互。</div>
+<div class="source">来源：Introduction，p.1；Applications，Sect. 7，pp.42-46</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>3. 方法演进：从轮廓到深度网络</h1>
+<div class="timeline">
+  <div><span>早期视觉方法</span><b>边缘检测、轮廓分析</b><p>依赖低层视觉特征，难处理复杂姿态和遮挡。</p></div>
+  <div><span>统计形状模型</span><b>ASM / AAM</b><p>用统计建模描述形状与纹理变化，为后续特征学习奠基。</p></div>
+  <div><span>深度学习突破</span><b>DeepPose</b><p>把姿态估计作为关键点坐标回归问题。</p></div>
+  <div><span>主流路线</span><b>Heatmap</b><p>输出每个关节位置的概率图，成为大量 SOTA 方法的基础。</p></div>
+</div>
+<div class="source">来源：Introduction，pp.1-2</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>4. 作者的综述动机：补足前人综述的空白</h1>
+<div class="compare">
+  <div class="bad"><h3>已有综述的局限</h3><ul><li>不少综述只覆盖 2D 或只覆盖 3D。</li><li>部分 3D 综述数据集范围停留在较早年份。</li><li>对 2D-3D 混合、应用场景、隐私、人体生物力学约束讨论不足。</li><li>多视角 3D 综述覆盖面较窄。</li></ul></div>
+  <div class="good"><h3>本文试图提供</h3><ul><li>2D 与 3D 统一视角。</li><li>图像/视频、单人/多人、架构策略的系统分类。</li><li>数据集、评价指标、损失函数、应用和挑战的完整讲解。</li><li>扩展到 diffusion、LLM/VLM、多模态等新趋势。</li></ul></div>
+</div>
+<div class="source">来源：Sect. 1.1-1.2，pp.2-4</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>5. 文献筛选：综述的材料来源</h1>
+<div class="flow horizontal">
+  <div class="node">检索库<br/><small>Springer, IEEE Xplore, Google Scholar, ACM, Elsevier, WoS</small></div>
+  <div class="arrow">→</div>
+  <div class="node">关键词<br/><small>human pose estimation, 2D pose, 3D pose, datasets, deep learning</small></div>
+  <div class="arrow">→</div>
+  <div class="node">年份范围<br/><small>2010-2025</small></div>
+  <div class="arrow">→</div>
+  <div class="node accent">最终纳入<br/><small>196 篇作品</small></div>
+</div>
+<div class="grid5 smallcards">
+  <div>排除非英文文献</div><div>排除纯硬件/传感器方案</div><div>排除技术博客与未发表作品</div><div>去除重复条目</div><div>排除仅头/眼/手等局部身体研究</div>
+</div>
+<div class="source">来源：Sect. 1.3，p.4</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>6. 全文分类框架：四个维度组织 HPE</h1>
+<div class="taxgrid">
+  <div class="taxroot">HPE</div>
+  <div class="taxcol"><h3>空间维度</h3><p><b>2D</b>：图像平面关键点 (x,y)</p><p><b>3D</b>：三维空间关键点 (x,y,z)</p></div>
+  <div class="taxcol"><h3>输入维度</h3><p><b>Image-based</b>：单帧图像</p><p><b>Video-based</b>：连续帧，利用时间信息</p></div>
+  <div class="taxcol"><h3>人数维度</h3><p><b>SPPE</b>：单人姿态估计</p><p><b>MPPE</b>：多人姿态估计</p></div>
+  <div class="taxcol"><h3>方法维度</h3><p>回归、热图、Top-down、Bottom-up、监督范式、融合范式</p></div>
+</div>
+<div class="callout">理解本文的关键：不要把 HPE 看成一个单一任务，而要看成由“空间-输入-人数-方法”交叉形成的问题族。</div>
+<div class="source">来源：Fig. 2；Sect. 1.4，pp.4-6</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>7. 核心概念：关键点、骨架与维度差异</h1>
+<div class="twocol">
+  <svg class="diagram" viewBox="0 0 560 360">
+    <rect x="25" y="20" width="510" height="310" rx="18" fill="#f3f6f9" stroke="#ccd6df"/>
+    <g stroke="#2f6f9f" stroke-width="6" stroke-linecap="round">
+      <line x1="280" y1="75" x2="280" y2="150"/><line x1="280" y1="150" x2="210" y2="195"/><line x1="280" y1="150" x2="350" y2="195"/>
+      <line x1="210" y1="195" x2="170" y2="270"/><line x1="350" y1="195" x2="390" y2="270"/>
+      <line x1="280" y1="150" x2="280" y2="230"/><line x1="280" y1="230" x2="225" y2="300"/><line x1="280" y1="230" x2="335" y2="300"/>
+    </g>
+    <g fill="#d86161" stroke="#fff" stroke-width="4"><circle cx="280" cy="55" r="22"/><circle cx="280" cy="75" r="11"/><circle cx="280" cy="150" r="11"/><circle cx="210" cy="195" r="11"/><circle cx="350" cy="195" r="11"/><circle cx="170" cy="270" r="11"/><circle cx="390" cy="270" r="11"/><circle cx="280" cy="230" r="11"/><circle cx="225" cy="300" r="11"/><circle cx="335" cy="300" r="11"/></g>
+    <text x="48" y="55" fill="#315c78" font-size="22">Keypoints</text><text x="48" y="85" fill="#52616d" font-size="18">肩、肘、膝、踝等关节</text>
+    <text x="365" y="55" fill="#315c78" font-size="22">Skeleton</text><text x="365" y="85" fill="#52616d" font-size="18">关键点连成骨架图</text>
+  </svg>
+  <div class="stack">
+    <div class="card"><b>2D HPE</b><br/>预测图像坐标，适合基本姿态、动作识别；缺少深度和身体朝向信息。</div>
+    <div class="card"><b>3D HPE</b><br/>预测三维坐标，更接近真实人体运动；但存在深度歧义、标注昂贵和泛化困难。</div>
+    <div class="card"><b>视频 HPE</b><br/>通过时间一致性恢复遮挡、运动模糊中的姿态。</div>
+  </div>
+</div>
+<div class="source">来源：Sect. 1.2；Sect. 4-5，pp.3, 15, 25</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>8. 人体表示模型：从点线骨架到 3D 网格</h1>
+<div class="modelgrid">
+  <div class="model"><h3>骨架模型</h3><p>关节点 + 肢体连接，最常用；可视为图结构。</p><span>优点：简单、通用</span><span>局限：弱化关节角度与运动约束</span></div>
+  <div class="model"><h3>平面/轮廓模型</h3><p>用矩形、圆形或轮廓描述身体外观。</p><span>优点：包含外形信息</span><span>局限：真实细节有限</span></div>
+  <div class="model"><h3>运动学模型</h3><p>把关节自由度、骨长和运动范围纳入约束。</p><span>优点：更符合人体运动</span><span>局限：建模更复杂</span></div>
+  <div class="model"><h3>体积/参数化模型</h3><p>SCAPE、SMPL 等 3D mesh 表示形状与姿态。</p><span>优点：适合 3D 形体恢复</span><span>局限：仍未等同真实生物力学</span></div>
+</div>
+<div class="source">来源：Sect. 3；Fig. 6，pp.13-15</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>9. 数据集版图：HPE 的“训练地形”</h1>
+<div class="datasetbar">
+  <div style="--w:22"><b>LSP/LSPE</b><span>2D sports<br/>2K/10K images</span></div>
+  <div style="--w:28"><b>MPII</b><span>2D in-the-wild<br/>40K persons</span></div>
+  <div style="--w:70"><b>COCO</b><span>2D multi-person<br/>328K images</span></div>
+  <div style="--w:34"><b>PoseTrack</b><span>2D video tracking<br/>60-763 sequences</span></div>
+  <div style="--w:66"><b>Human3.6M</b><span>3D MoCap<br/>3.6M frames</span></div>
+  <div style="--w:90"><b>SURREAL</b><span>synthetic 3D<br/>6M+ frames</span></div>
+</div>
+<div class="twocol compact">
+  <div class="panel"><h3>数据集的价值</h3><p>为模型训练、验证与跨方法比较提供共同基准；常包含关键点、可见性、动作类别、分割或相机参数。</p></div>
+  <div class="panel"><h3>数据集的隐含风险</h3><p>室内实验室、特定运动、特定人群或特定视角会把偏差带进模型，影响真实部署。</p></div>
+</div>
+<div class="source">来源：Sect. 2；Table 1，pp.5-13</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>10. 2D 数据集：从受控场景到复杂视频</h1>
+<table class="data"><thead><tr><th>数据集</th><th>主要价值</th><th>关键局限</th></tr></thead><tbody>
+<tr><td>LSP / LSPE</td><td>运动姿态与遮挡挑战；14 关键点</td><td>规模小、场景偏运动，泛化有限</td></tr>
+<tr><td>FLIC</td><td>电影画面，背景和服装更真实</td><td>只标注上半身 10 关键点，缺少时间上下文</td></tr>
+<tr><td>MPII</td><td>491 类活动，in-the-wild，16 关键点</td><td>仍是 2D 标注，不能解决深度问题</td></tr>
+<tr><td>COCO</td><td>多人、复杂互动、17 关键点；OKS 成为重要标准</td><td>场景分布不均，室内/工业场景较少</td></tr>
+<tr><td>PoseTrack</td><td>视频多人跟踪，评估时序一致性</td><td>只有 2D 视频，无法评估 3D 姿态</td></tr>
+<tr><td>EHPT-XC</td><td>低光、运动模糊、事件相机极端条件</td><td>新数据集，规模较小，评价标准未完全稳定</td></tr>
+</tbody></table>
+<div class="source">来源：Sect. 2.1，pp.5-11</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>11. 3D 数据集：精确标注与真实泛化之间的张力</h1>
+<table class="data"><thead><tr><th>数据集</th><th>贡献</th><th>典型偏差/限制</th></tr></thead><tbody>
+<tr><td>Human3.6M</td><td>3.6M 3D 姿态，MoCap，3D HPE 核心基准</td><td>室内实验室、11 名演员、动作类别有限</td></tr>
+<tr><td>MPI-INF-3DHP</td><td>多摄像机、复杂视角、引入 3D PCK/AUC</td><td>只有 8 名演员，人口多样性有限</td></tr>
+<tr><td>SURREAL</td><td>合成数据，3D pose + depth + mask，覆盖形体/视角/光照</td><td>拥挤场景和细粒度生物力学真实性不足</td></tr>
+<tr><td>Fit3D</td><td>健身领域，约 300 万图像与 3D 姿态</td><td>场景高度领域化，未评估运动是否安全正确</td></tr>
+<tr><td>WorldPose / AthletePose3D</td><td>体育 3D，多人或高强度运动场景</td><td>足球/运动员等领域偏置，主体数量与性别分布有限</td></tr>
+</tbody></table>
+<div class="callout">作者的批判点：3D 数据越精确，越容易依赖昂贵、受控、少样本的采集环境。</div>
+<div class="source">来源：Sect. 2.2，pp.11-13</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>12. 2D 单人图像 HPE：回归 vs 热图</h1>
+<div class="compare method">
+  <div><h3>直接回归 Direct Regression</h3><svg viewBox="0 0 460 150" class="mini"><rect x="20" y="45" width="100" height="60" rx="12"/><path d="M140 75 H210"/><rect x="220" y="35" width="120" height="80" rx="14"/><path d="M355 75 H420"/><text x="38" y="82">图像</text><text x="242" y="82">网络</text><text x="368" y="82">(x,y)</text></svg><p>模型直接输出每个关节的坐标。优点是流程简洁、计算较少；缺点是对特征错位敏感，小偏差会造成较大定位误差。</p></div>
+  <div><h3>检测/热图 Heatmap</h3><svg viewBox="0 0 460 150" class="mini"><rect x="18" y="45" width="86" height="60" rx="12"/><path d="M120 75 H178"/><rect x="190" y="28" width="120" height="95" rx="14"/><path d="M322 75 H375"/><circle cx="400" cy="75" r="28"/><text x="42" y="82">图像</text><text x="204" y="80">heatmaps</text><text x="385" y="82">骨架</text></svg><p>为每个关节生成概率图，高概率峰值代表关节位置。准确率通常更高，但高分辨率热图带来显存和计算开销。</p></div>
+</div>
+<div class="source">来源：Sect. 4.1；Figs. 8-9，pp.15-19</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>13. 热图方法的直觉：把“点坐标”变成“概率场”</h1>
+<div class="twocol">
+  <svg class="diagram" viewBox="0 0 560 360">
+    <defs><radialGradient id="heat" cx="50%" cy="50%"><stop offset="0" stop-color="#d86161"/><stop offset="0.35" stop-color="#eaa16a"/><stop offset="0.7" stop-color="#7aa6c2"/><stop offset="1" stop-color="#eef3f8"/></radialGradient></defs>
+    <rect x="35" y="30" width="490" height="300" rx="18" fill="#f4f7fa" stroke="#c6d4df"/>
+    <g transform="translate(90,70)">
+      <rect width="140" height="210" rx="12" fill="#fff" stroke="#c6d4df"/><circle cx="70" cy="55" r="26" fill="#d86161"/><line x1="70" y1="82" x2="70" y2="145" stroke="#2f6f9f" stroke-width="8"/><line x1="70" y1="105" x2="35" y2="142" stroke="#2f6f9f" stroke-width="8"/><line x1="70" y1="105" x2="105" y2="142" stroke="#2f6f9f" stroke-width="8"/>
+    </g>
+    <text x="255" y="180" font-size="38" fill="#2f6f9f">→</text>
+    <g transform="translate(330,70)">
+      <rect width="140" height="210" rx="12" fill="#fff" stroke="#c6d4df"/>
+      <circle cx="70" cy="55" r="50" fill="url(#heat)" opacity="0.95"/><circle cx="70" cy="55" r="7" fill="#d86161"/>
+      <text x="18" y="175" font-size="16" fill="#52616d">peak = 关节位置</text>
+    </g>
+  </svg>
+  <div class="stack">
+    <div class="card"><b>先讲直觉</b><br/>不直接问“坐标是多少”，而是问“每个像素是关节的可能性多大”。</div>
+    <div class="card"><b>再讲结构</b><br/>每个关节一张热图；正确位置是高斯峰值，离峰值越远概率越低。</div>
+    <div class="card"><b>最后讲意义</b><br/>热图保留局部空间不确定性，适合 CNN/Transformer 学习空间结构。</div>
+  </div>
+</div>
+<div class="source">来源：Sect. 4.1.2；Fig. 9，p.18</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>14. 2D 多人 HPE：Top-down 与 Bottom-up 的根本差别</h1>
+<div class="compare method">
+  <div><h3>Top-down：先找人，再估计姿态</h3><div class="pipe"><span>输入图像</span><b>→</b><span>人检测器</span><b>→</b><span>单人 HPE</span><b>→</b><span>多人姿态</span></div><p>准确率通常高，因为关键点被绑定到检测到的个人；但人数越多，重复执行 SPPE 的成本越高，且依赖检测器。</p></div>
+  <div><h3>Bottom-up：先找所有点，再分组</h3><div class="pipe"><span>输入图像</span><b>→</b><span>全局关键点</span><b>→</b><span>PAF/PIF/offset 分组</span><b>→</b><span>多人姿态</span></div><p>拥挤场景中计算更稳定，不必逐人运行模型；但多人重叠时容易发生关节错连、骨架断裂或身份混淆。</p></div>
+</div>
+<div class="source">来源：Sect. 4.2；Figs. 11-12，pp.19-22</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>15. 2D 视频 HPE：关键不是单帧，而是时间一致性</h1>
+<div class="flow vertical">
+  <div class="node wide">单帧图像方法的问题：每帧独立预测，遇到遮挡、模糊、快速运动时容易抖动或丢点。</div>
+  <div class="arrow down">↓</div>
+  <div class="node wide accent">视频方法的核心：利用前后帧信息，追踪人体运动的连续性。</div>
+  <div class="arrow down">↓</div>
+  <div class="grid3 smallcards">
+    <div><b>光流对齐</b><br/>把邻近帧热图对齐到当前帧</div>
+    <div><b>LSTM/TCN/3D Conv</b><br/>捕捉时序依赖</div>
+    <div><b>Transformer</b><br/>建模长距离帧间关系</div>
+  </div>
+</div>
+<div class="source">来源：Sect. 4.3-4.4；Table 4，pp.22-25</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>16. 3D HPE 的核心难点：深度歧义</h1>
+<div class="twocol">
+  <svg class="diagram" viewBox="0 0 560 360">
+    <rect x="30" y="30" width="500" height="300" rx="18" fill="#f4f7fa" stroke="#c6d4df"/>
+    <g transform="translate(70,80)">
+      <rect width="160" height="220" rx="12" fill="#fff" stroke="#c6d4df"/><text x="28" y="35" font-size="20" fill="#315c78">2D 投影</text><circle cx="80" cy="85" r="18" fill="#d86161"/><line x1="80" y1="103" x2="80" y2="155" stroke="#2f6f9f" stroke-width="7"/><line x1="80" y1="125" x2="50" y2="170" stroke="#2f6f9f" stroke-width="7"/><line x1="80" y1="125" x2="110" y2="170" stroke="#2f6f9f" stroke-width="7"/></g>
+    <text x="255" y="190" font-size="36" fill="#2f6f9f">→</text>
+    <g transform="translate(330,80)">
+      <rect width="160" height="220" rx="12" fill="#fff" stroke="#c6d4df"/><text x="26" y="35" font-size="20" fill="#315c78">多个 3D 解释</text>
+      <path d="M80 85 L80 150 L55 180 M80 150 L115 172" stroke="#2f6f9f" stroke-width="6" fill="none"/><path d="M104 82 L104 145 L72 172 M104 145 L140 190" stroke="#7aa6c2" stroke-width="5" fill="none" opacity="0.7"/><circle cx="80" cy="70" r="15" fill="#d86161"/><circle cx="104" cy="68" r="15" fill="#eaa16a" opacity="0.75"/>
+    </g>
+  </svg>
+  <div class="stack">
+    <div class="card"><b>同一个 2D 姿态</b><br/>可能对应多个 3D 身体配置，尤其是肢体朝向屏幕内外时。</div>
+    <div class="card"><b>3D 标注昂贵</b><br/>通常需要 MoCap、多摄像机或深度传感器。</div>
+    <div class="card"><b>真实部署更难</b><br/>室内实验数据训练的模型，迁移到户外、运动、遮挡场景时容易失效。</div>
+  </div>
+</div>
+<div class="source">来源：Sect. 5；Sect. 2.2，pp.25-29, 11-13</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>17. 3D 单人 HPE：三种监督范式</h1>
+<div class="threecols">
+  <div class="panel"><h3>全监督</h3><p>依赖 3D 关节真值；准确率高。</p><p class="weak">瓶颈：MoCap 采集贵，室内受控数据泛化有限。</p></div>
+  <div class="panel"><h3>弱监督</h3><p>结合少量 3D 标注与大量 2D 标注；常用重投影损失、对抗先验、几何约束。</p><p class="weak">瓶颈：受 2D 检测误差和训练不稳定影响。</p></div>
+  <div class="panel"><h3>无监督</h3><p>依赖几何、解剖约束、多视角一致性或生成模型，不使用 3D 标签。</p><p class="weak">瓶颈：深度歧义、遮挡和相机参数错误会放大问题。</p></div>
+</div>
+<div class="callout">从全监督到无监督，本质是在“标注成本”与“几何/先验假设可靠性”之间移动。</div>
+<div class="source">来源：Sect. 5.1，pp.26-29</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>18. 3D 多人 HPE：人数、深度和身份同时变难</h1>
+<div class="flow horizontal">
+  <div class="node">多人检测/关键点检测</div><div class="arrow">→</div><div class="node">2D-3D lifting 或直接 3D 回归</div><div class="arrow">→</div><div class="node">跨人/跨视角/跨帧关联</div><div class="arrow">→</div><div class="node accent">稳定 3D 姿态</div>
+</div>
+<div class="compare compact">
+  <div><h3>Top-down</h3><p>如 LCR-Net++、PandaNet。先生成个人或姿态 proposal，再进行分类和回归。适合精细估计，但复杂度随人数增长。</p></div>
+  <div><h3>Bottom-up / Integrated</h3><p>先检测所有关键点，再用 ORPM、深度约束、图结构或融合网络分配到各个个体。更高效，但遮挡和错分组更难。</p></div>
+</div>
+<div class="source">来源：Sect. 5.2, 5.4；Figs. 15-16，pp.29-37</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>19. 3D 视频 HPE：空间结构 + 时间动态</h1>
+<div class="diagramline">
+  <div class="cube">2D keypoints<br/><small>每帧关节</small></div><span>+</span><div class="cube">骨架结构<br/><small>关节连接</small></div><span>+</span><div class="cube">时间序列<br/><small>运动连续性</small></div><span>=</span><div class="cube accent">3D motion<br/><small>稳定轨迹</small></div>
+</div>
+<div class="grid3 smallcards">
+  <div><b>GAST-Net</b><br/>图注意力 + 膨胀时序卷积，建模局部与全局运动依赖。</div>
+  <div><b>MixSTE</b><br/>把每个 2D 关节作为 token，交替学习空间和时间关系。</div>
+  <div><b>TCPFormer</b><br/>引入隐式 pose proxy，增强序列中姿态与时间的多重映射。</div>
+</div>
+<div class="source">来源：Sect. 5.3；Table 6，pp.31-34</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>20. 损失函数：训练时模型“错在哪里”</h1>
+<div class="grid4 formula">
+  <div><h3>MSE</h3><p>热图预测常用，惩罚平方误差。</p><code>Σ(H_gt - H_pred)^2 / N</code></div>
+  <div><h3>MAE / L1</h3><p>坐标回归常用，对异常值更稳健。</p><code>Σ|y_gt - y_pred| / N</code></div>
+  <div><h3>Huber Loss</h3><p>小误差像 MSE，大误差像 MAE。</p><code>if |a|≤δ: 1/2 a²</code></div>
+  <div><h3>Joint Angle Loss</h3><p>把人体关节角度限制在合理范围。</p><code>超出角度边界才惩罚</code></div>
+</div>
+<div class="callout">关键理解：普通坐标误差只问“离真值多远”，而角度/生物力学损失还问“这个姿态是否像人”。</div>
+<div class="source">来源：Sect. 6.1；Eqs. 1-5，pp.37-39</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>21. 评价指标：测试时怎样判断“估计得好”</h1>
+<table class="data"><thead><tr><th>指标</th><th>适用</th><th>含义</th><th>局限</th></tr></thead><tbody>
+<tr><td>AP / mAP</td><td>2D，多人常用</td><td>综合 precision-recall</td><td>不显式建模关节结构重要性</td></tr>
+<tr><td>PCK / PCKh</td><td>2D 关键点</td><td>关键点是否落在归一化阈值内</td><td>阈值和参考长度选择会改变结论</td></tr>
+<tr><td>OKS</td><td>COCO 关键点评估</td><td>类似 IoU，但按关键点距离和尺度加权</td><td>权重经验设定，跨数据集可能有偏</td></tr>
+<tr><td>MPJPE</td><td>3D HPE</td><td>预测与真值 3D 关节的平均欧氏距离</td><td>不评价运动是否平滑</td></tr>
+<tr><td>PA-MPJPE / MPJVE</td><td>3D / 视频</td><td>对齐后空间误差；速度误差衡量时序一致性</td><td>不同指标强调点不同，不能互相替代</td></tr>
+</tbody></table>
+<div class="source">来源：Sect. 6.2；Eqs. 6-13，pp.39-42</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>22. 应用版图：同一技术在不同场景中需求不同</h1>
+<div class="appmap">
+  <div class="center">HPE</div>
+  <div class="app a1"><b>医疗/健身</b><br/>姿态监测、康复、瑜伽</div>
+  <div class="app a2"><b>体育</b><br/>动作分析、训练反馈、裁判辅助</div>
+  <div class="app a3"><b>婴儿监测</b><br/>SIDS 风险、非语言沟通</div>
+  <div class="app a4"><b>人机交互</b><br/>机器人理解人的位置和意图</div>
+  <div class="app a5"><b>自动驾驶</b><br/>行人动作、驾驶员行为识别</div>
+</div>
+<div class="callout">应用选择反过来决定模型设计：有些场景重隐私，有些重低延迟，有些重 3D 精度，有些只需要少数关键关节。</div>
+<div class="source">来源：Sect. 7，pp.42-46</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>23. 应用一：医疗、护理与健身</h1>
+<div class="twocol">
+  <div class="panel"><h3>为什么适合 HPE？</h3><p>视觉 HPE 不需要把传感器贴在身体上，适合老年人、康复患者或卧床患者等不便佩戴设备的人群。</p><p>在红外、热成像、深度传感器等辅助下，可以处理低光、遮挡、隐私等问题。</p></div>
+  <div class="panel"><h3>文章举例</h3><ul><li>卧床患者：红外图像 + blanket augmentation / GAN 合成遮盖图像。</li><li>康复：OpenPose/Detectron2 与 Kinect 多视角骨架融合。</li><li>瑜伽：基于 HRNet 的 SEPAM_HRNet。</li></ul></div>
+</div>
+<div class="source">来源：Sect. 7.1，pp.42-43</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>24. 应用二：从运动场到机器人与车辆</h1>
+<div class="grid4 compactcards">
+  <div><h3>体育</h3><p>动作质量评价、训练辅助、损伤预防。难点是快速运动、复杂姿势和遮挡。</p></div>
+  <div><h3>婴儿监测</h3><p>识别睡眠体位、动作和非语言信号；但婴儿数据稀缺导致模型性能下降。</p></div>
+  <div><h3>人机交互</h3><p>机器人需要通过姿态估计定位用户、判断动作意图，支持安全协作。</p></div>
+  <div><h3>自动驾驶</h3><p>行人姿态帮助车辆理解复杂行为；驾驶员姿态用于检测注意力、分心和行为状态。</p></div>
+</div>
+<div class="source">来源：Sect. 7.2-7.5，pp.43-46</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>25. 新范式一：Diffusion 让 3D HPE 表达不确定性</h1>
+<div class="twocol">
+  <div class="panel big"><h3>核心直觉</h3><p>2D 到 3D 的 lifting 不是唯一答案：同一个 2D 骨架可能有多个合理 3D 解释。扩散模型通过“从噪声逐步去噪”生成候选姿态，天然适合建模多假设与不确定性。</p></div>
+  <div class="flow vertical short"><div class="node">随机噪声</div><div class="arrow down">↓</div><div class="node">条件：2D 关键点/动作/提示</div><div class="arrow down">↓</div><div class="node accent">多个 3D 候选姿态</div><div class="arrow down">↓</div><div class="node">聚合或选择</div></div>
+</div>
+<div class="callout">代表路线：MDN/CVAE 多假设 → DiffPose → D3DP 的 joint-level 聚合 → FinePOSE 的 prompt-driven 条件引导。</div>
+<div class="source">来源：Sect. 8.1，pp.47-49</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>26. 新范式二：LLM/VLM 让姿态估计引入语义知识</h1>
+<div class="twocol">
+  <div class="panel"><h3>传统视觉模型</h3><p>主要依赖图像局部纹理、形状和训练数据中的关键点先验。</p><p class="weak">当遮挡、视角变化或罕见姿态出现时，纯视觉线索不足。</p></div>
+  <div class="panel"><h3>视觉-语言方法</h3><p>把图像 token 与文本 token 对齐，用自然语言描述、语义先验和 pose prompts 辅助定位。</p><p>例：LocLLM 把关键点定位视为视觉语言问答；PosePro 用提示学习优化姿态图。</p></div>
+</div>
+<div class="callout">意义：从“看见哪里像关节”推进到“理解这个身体配置应当如何成立”。</div>
+<div class="source">来源：Sect. 8.2，pp.48-49</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>27. 新范式三：多模态 HPE 用传感器弥补视觉盲区</h1>
+<div class="diagramline multi">
+  <div class="cube">RGB<br/><small>外观与纹理</small></div><span>+</span><div class="cube">Depth / LiDAR<br/><small>深度与空间</small></div><span>+</span><div class="cube">IR / Thermal<br/><small>低光与隐私</small></div><span>+</span><div class="cube">IMU<br/><small>运动惯性</small></div><span>→</span><div class="cube accent">更稳健 HPE</div>
+</div>
+<div class="grid3 smallcards">
+  <div><b>RGB-D</b><br/>把热图与点云融合，改善深度歧义。</div>
+  <div><b>RGB + LiDAR</b><br/>用于自动驾驶远距离 3D 姿态估计。</div>
+  <div><b>IR / Thermal + Depth</b><br/>适合卧床患者、低光和隐私敏感场景。</div>
+</div>
+<div class="source">来源：Sect. 8.3，pp.49-50</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>28. 挑战总览：HPE 不能只追求 benchmark 准确率</h1>
+<div class="challengegrid">
+  <div>遮挡与生物力学约束</div><div>3D 数据稀缺</div><div>隐私、伦理与公平</div><div>跨领域泛化</div><div>实时与低功耗部署</div><div>真实世界鲁棒性</div><div>准确率-效率权衡</div>
+</div>
+<div class="callout">作者的重要判断：很多难题并不是单个模型结构能解决，而是数据、评价、部署场景、隐私政策和人体先验共同决定。</div>
+<div class="source">来源：Sect. 9，pp.50-58</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>29. 挑战一：遮挡与人体生物力学约束</h1>
+<div class="twocol">
+  <div class="panel"><h3>问题</h3><ul><li>自遮挡：肢体相互遮住。</li><li>人与物遮挡：拥挤场景或外部物体遮住身体。</li><li>动态遮挡：视频中遮挡随时间变化，破坏跟踪一致性。</li></ul></div>
+  <div class="panel"><h3>未来方向</h3><ul><li>灰盒模型：融合数据驱动 pose priors 与生物力学/运动学规则。</li><li>约束：肢体长度、左右对称、关节角度范围、运动链规则。</li><li>多模态补偿：IMU、深度、声学等视觉外线索。</li></ul></div>
+</div>
+<div class="callout">关键批判：纯视觉模型在长期遮挡中缺少足够证据，容易产生“不像人体”的预测。</div>
+<div class="source">来源：Sect. 9.1，pp.50-51</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>30. 挑战二：3D 数据稀缺与合成数据</h1>
+<div class="flow horizontal wrap">
+  <div class="node">真实 3D 数据<br/><small>贵、难、受控</small></div><div class="arrow">→</div><div class="node">合成数据<br/><small>大规模、多样</small></div><div class="arrow">→</div><div class="node">数字孪生<br/><small>物理/生物力学一致</small></div><div class="arrow">→</div><div class="node accent">多模态真实泛化</div>
+</div>
+<div class="twocol compact"><div class="panel"><h3>合成数据价值</h3><p>快速生成不同体型、姿态、光照、视角和背景。</p></div><div class="panel"><h3>数字孪生价值</h3><p>不仅模拟外观，还模拟身高、体重、比例、肌肉激活、地面反作用力等运动学/动力学属性。</p></div></div>
+<div class="source">来源：Sect. 9.2，pp.51-52</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>31. 挑战三：隐私、伦理与公平性</h1>
+<div class="threecols">
+  <div class="panel"><h3>隐私风险</h3><p>图像/视频可能记录身份、环境、健康状态；第三方标注和传输增加泄露风险。</p></div>
+  <div class="panel"><h3>技术路径</h3><p>匿名化、加密、差分隐私、只保留临床/任务相关运动信息、端侧轻量部署。</p></div>
+  <div class="panel"><h3>公平问题</h3><p>训练数据若在人群、年龄、性别、体型上不均衡，模型会对欠代表群体表现较差。</p></div>
+</div>
+<div class="callout">对敏感场景，HPE 不能只问“能否识别姿态”，还要问“是否必须保存可识别个人信息”。</div>
+<div class="source">来源：Sect. 9.3，pp.51-52</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>32. 挑战四：跨领域泛化与视角不变性</h1>
+<div class="compare">
+  <div><h3>为什么会失效？</h3><ul><li>训练域与测试域不同：COCO / Human3.6M 到工业、医疗、老年照护场景。</li><li>摄像机视角不同：俯视、侧视、运动镜头。</li><li>人体分布不同：年龄、体型、民族、服装、动作方式。</li></ul></div>
+  <div><h3>作者建议</h3><ul><li>Domain adaptation 与 self-supervised learning。</li><li>Transfer learning 与主动选择少量领域数据。</li><li>视角不变与 anthropometry-aware 表示。</li><li>面向公平性的跨数据集 benchmark。</li></ul></div>
+</div>
+<div class="source">来源：Sect. 9.4，pp.52-53</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>33. 挑战五：实时、低功耗与准确率-效率权衡</h1>
+<table class="data compact"><thead><tr><th>模型/路线</th><th>优势</th><th>部署问题</th></tr></thead><tbody>
+<tr><td>HRNet / Transformer</td><td>高精度、强表示能力</td><td>参数量和计算量较高，低功耗设备困难</td></tr>
+<tr><td>Diffusion</td><td>多假设、鲁棒性强</td><td>推理需要多步去噪，实时性受限</td></tr>
+<tr><td>Lite-HRNet / LAP / TokenPose-S</td><td>轻量化，适合端侧</td><td>复杂场景中准确率通常下降</td></tr>
+<tr><td>Mamba / SSM</td><td>降低内存和注意力复杂度</td><td>仍是新方向，需要更多系统验证</td></tr>
+</tbody></table>
+<div class="callout">面向应用的模型设计：老人照护重点看髋、膝、肩；司机监测重点看上半身与视线；手语则必须精细到手指。</div>
+<div class="source">来源：Sect. 9.5, 9.7；Table 7，pp.53-58</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>34. 挑战六：拥挤、运动模糊和低光照</h1>
+<div class="grid3 smallcards">
+  <div><b>拥挤场景</b><br/>Top-down 可能漏检人框；Bottom-up 可能把不同人的关节错误分组。</div>
+  <div><b>运动模糊</b><br/>快速运动使视觉纹理消失；Human from Blur 等方法尝试直接从模糊帧恢复姿态。</div>
+  <div><b>极低光照</b><br/>EXLPose、teacher-student、低光增强与伪标签方案尝试解决照明不足。</div>
+</div>
+<div class="callout">作者指出：当前研究常单独处理模糊或低光，未来需要一个统一管线同时处理多种真实世界退化。</div>
+<div class="source">来源：Sect. 9.6，pp.54-56</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>35. 对本文的批判性评价</h1>
+<div class="compare">
+  <div class="good"><h3>贡献</h3><ul><li>把 2D/3D、图像/视频、单人/多人纳入统一框架。</li><li>对数据集不仅列举，还分析强项、限制和偏差。</li><li>覆盖评价指标、损失函数、身体模型和应用场景。</li><li>把隐私、生物力学、部署效率等非纯算法问题纳入未来方向。</li></ul></div>
+  <div class="bad"><h3>局限</h3><ul><li>综述范围很广，部分方法细节不可避免压缩。</li><li>多数 benchmark 数字来自不同论文设置，横向比较需谨慎。</li><li>对真实工业落地的系统工程成本讨论仍相对概括。</li><li>许可为 CC BY-NC-ND，改编和再分发需注意合规。</li></ul></div>
+</div>
+<div class="source">来源：基于全文内容的评价；结论与开放许可声明，pp.58-59</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>36. 后续研究启示：从“看清姿态”到“可信姿态系统”</h1>
+<div class="agenda">
+  <div><b>1</b><h3>物理一致</h3><p>把关节角、骨长、运动链、肌肉/力学信息融入模型。</p></div>
+  <div><b>2</b><h3>数据可信</h3><p>发展合成数据、数字孪生、多模态数据与公平 benchmark。</p></div>
+  <div><b>3</b><h3>模型可靠</h3><p>处理遮挡、低光、模糊、拥挤和跨域泛化。</p></div>
+  <div><b>4</b><h3>部署可行</h3><p>应用感知轻量化、端侧计算、隐私保护和低延迟。</p></div>
+  <div><b>5</b><h3>语义增强</h3><p>用 LLM/VLM 与多模态推理增强复杂场景理解。</p></div>
+</div>
+<div class="source">来源：Sect. 8-9，pp.47-58</div></section><section class="slide "><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>中文精读课件</span></div><h1>37. 结论：本文给出的领域图景</h1>
+<div class="finalgrid">
+  <div class="panel big"><h3>作者结论</h3><p>深度学习 HPE 已在 2D/3D、图像/视频、单人/多人任务上取得显著进展；但未来真正困难的问题在于真实场景中的遮挡、数据稀缺、隐私、泛化和模型复杂度。</p></div>
+  <div class="panel"><h3>一句话把握</h3><p>人体姿态估计正在从“关键点检测算法”变成“面向真实应用的、多模态、可信、可部署人体理解系统”。</p></div>
+</div>
+<div class="source">来源：Conclusion，p.58</div></section><section class="slide refs"><div class="topline"><span>A survey on deep learning for 2D and 3D HPE</span><span>来源信息</span></div><h1>来源与引用</h1>
+<div class="refbox">
+  <p><b>原文：</b>Kappan, M. M., Sandoval, E. B., Meijering, E., & Cruz, F. (2026). <i>A survey on deep learning for 2D and 3D human pose estimation</i>. Artificial Intelligence Review, 59, Article 32.</p>
+  <p><b>DOI：</b>10.1007/s10462-025-11430-4</p>
+  <p><b>本文课件内容依据：</b>原文摘要、Sect. 1-10、Figs. 1-16、Tables 1-7 与公式 1-13。</p>
+  <p><b>说明：</b>所有中文解释均基于原文内容；涉及“评价”“未来启示”的页面为基于原文信息的综合分析。</p>
+</div>
+<div class="source">来源：原文封面、全文结构与参考信息，pp.1-68</div></section></main><div class="controls"><button id="prev">上一页</button><span class="counter" id="counter"></span><button id="next">下一页</button></div><div class="hint">← / → 翻页 · F11 全屏</div><script>
+const slides=[...document.querySelectorAll('.slide')];let current=0;const deck=document.getElementById('deck');const progress=document.getElementById('progress');const counter=document.getElementById('counter');const prev=document.getElementById('prev');const next=document.getElementById('next');function scaleDeck(){const s=Math.min(window.innerWidth/1280,window.innerHeight/720);deck.style.transform=`scale(${s})`;}function show(i){current=Math.max(0,Math.min(i,slides.length-1));slides.forEach((sl,idx)=>sl.classList.toggle('active',idx===current));counter.textContent=`${current+1} / ${slides.length}`;progress.style.width=`${(current+1)/slides.length*100}%`;prev.disabled=current===0;next.disabled=current===slides.length-1;}prev.onclick=()=>show(current-1);next.onclick=()=>show(current+1);window.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);});window.addEventListener('resize',scaleDeck);scaleDeck();show(0);
+</script><script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body></html>

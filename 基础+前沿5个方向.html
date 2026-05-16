@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>姿态估计：初学者最值得关注的5个方向</title>
+<style>
+:root{
+  --bg:#050506;
+  --panel:#111114;
+  --panel2:#18181c;
+  --ink:#f5f5f7;
+  --muted:#a1a1aa;
+  --dim:#71717a;
+  --line:#2c2c32;
+  --blue:#0a84ff;
+  --purple:#bf5af2;
+  --green:#32d74b;
+  --orange:#ff9f0a;
+  --red:#ff453a;
+  --cyan:#64d2ff;
+  --shadow:0 30px 90px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+}
+body{overflow:hidden}
+.deck{height:100vh;width:100vw;position:relative;background:
+  radial-gradient(circle at 85% 15%, rgba(10,132,255,.18), transparent 32%),
+  radial-gradient(circle at 12% 80%, rgba(191,90,242,.13), transparent 34%),
+  linear-gradient(180deg,#050506 0%, #09090b 100%);
+}
+.slide{position:absolute;inset:0;display:none;padding:58px 78px 56px 78px;overflow:hidden}
+.slide.active{display:block}
+.kicker{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:18px}
+h1{font-size:72px;line-height:.95;letter-spacing:-.06em;margin:0 0 22px;font-weight:780}
+h2{font-size:48px;line-height:1.04;letter-spacing:-.045em;margin:0 0 26px;font-weight:760}
+h3{font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;font-weight:720}
+p{font-size:20px;line-height:1.45;margin:0 0 14px;color:#e5e5ea}
+.sub{font-size:25px;line-height:1.35;color:var(--muted);max-width:990px}
+.small{font-size:15px;color:var(--muted);line-height:1.35}
+.tiny{font-size:12px;color:var(--dim);line-height:1.25}
+.hero{display:flex;flex-direction:column;justify-content:center;height:100%;max-width:1100px;position:relative;z-index:2}
+.meta{margin-top:28px;color:var(--dim);font-size:16px}
+.grid{display:grid;gap:18px}
+.grid.two{grid-template-columns:1fr 1fr}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.grid.four{grid-template-columns:repeat(4,1fr)}
+.card{background:rgba(17,17,20,.82);border:1px solid var(--line);border-radius:30px;padding:24px 25px;box-shadow:var(--shadow);backdrop-filter: blur(18px)}
+.card.soft{background:rgba(24,24,28,.68);box-shadow:none}
+.card h3{margin-bottom:10px}
+.card p,.card li{font-size:17px;color:#d4d4d8;line-height:1.38}
+ul{padding-left:19px;margin:8px 0 0}
+li{margin:7px 0}
+.tag{display:inline-block;border:1px solid #34343b;background:#19191d;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:750;margin:4px 5px 4px 0;color:#dcdce3}
+.tag.blue{background:rgba(10,132,255,.18);border-color:rgba(10,132,255,.38);color:#89c7ff}
+.tag.green{background:rgba(50,215,75,.15);border-color:rgba(50,215,75,.35);color:#9affaa}
+.tag.orange{background:rgba(255,159,10,.16);border-color:rgba(255,159,10,.36);color:#ffd28a}
+.tag.purple{background:rgba(191,90,242,.15);border-color:rgba(191,90,242,.36);color:#dfb7ff}
+.grad{background:linear-gradient(90deg,#0a84ff,#64d2ff,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-size:33px;line-height:1.18;letter-spacing:-.03em;font-weight:720}
+.quote{font-size:36px;line-height:1.2;letter-spacing:-.035em;font-weight:750}
+.note{border-left:4px solid var(--blue);padding-left:18px;color:#d7d7dc;font-size:18px;line-height:1.45}
+.table{width:100%;border-collapse:separate;border-spacing:0 9px}
+.table th{text-align:left;font-size:13px;color:var(--dim);font-weight:800;padding:0 14px 6px}
+.table td{background:rgba(24,24,28,.82);border-top:1px solid #29292f;border-bottom:1px solid #29292f;padding:13px 14px;font-size:15.5px;line-height:1.32;color:#ddd}
+.table td:first-child{border-radius:16px 0 0 16px;font-weight:760;color:#fff;border-left:1px solid #29292f}
+.table td:last-child{border-radius:0 16px 16px 0;border-right:1px solid #29292f}
+.footer{position:absolute;left:78px;right:78px;bottom:24px;display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px}
+.progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:#141417}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));width:0%}
+.nav{position:fixed;right:28px;bottom:22px;display:flex;gap:8px;z-index:20}
+button{appearance:none;border:1px solid #2f2f35;background:#151518;color:#f5f5f7;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.35);cursor:pointer}
+button:hover{background:#202026}
+.matrix{display:grid;grid-template-columns:42% 58%;gap:28px;align-items:stretch}
+.split{display:grid;grid-template-columns:46% 54%;gap:36px;align-items:center;height:calc(100% - 80px)}
+.num{font-size:62px;font-weight:800;letter-spacing:-.06em;line-height:.9}
+.num.blue{color:var(--blue)} .num.green{color:var(--green)} .num.purple{color:var(--purple)} .num.orange{color:var(--orange)} .num.cyan{color:var(--cyan)}
+.check{font-size:19px;line-height:1.42;margin:10px 0;color:#f1f1f3}
+.check:before{content:"✓";color:var(--green);font-weight:900;margin-right:10px}
+.warning:before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(255,159,10,.18);color:var(--orange);font-weight:900;margin-right:10px}
+.path{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-top:30px}
+.step{background:rgba(17,17,20,.8);border:1px solid var(--line);border-radius:26px;padding:20px 18px;min-height:210px}
+.step .n{font-size:14px;color:var(--cyan);font-weight:800;margin-bottom:16px}
+.step h3{font-size:20px}
+a{color:#8ac7ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.orb{position:absolute;border-radius:50%;filter:blur(0px);opacity:.9}
+.orb.one{width:420px;height:420px;right:-90px;top:-80px;background:radial-gradient(circle,rgba(10,132,255,.25),transparent 68%)}
+.orb.two{width:340px;height:340px;left:-100px;bottom:-100px;background:radial-gradient(circle,rgba(191,90,242,.2),transparent 68%)}
+.print-tip{position:absolute;right:78px;top:58px;font-size:13px;color:var(--dim)}
+@media print{
+ body{overflow:visible;background:#050506}
+ .deck{height:auto}
+ .slide{position:relative;display:block!important;height:100vh;page-break-after:always}
+ .nav,.progress{display:none}
+ a{text-decoration:none;color:#8ac7ff}
+}
+@media(max-width:900px){
+ .slide{padding:34px 26px}
+ h1{font-size:48px} h2{font-size:34px}.sub{font-size:20px}
+ .grid.two,.grid.three,.grid.four,.matrix,.split,.path{grid-template-columns:1fr}
+ .footer{left:26px;right:26px}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="orb one"></div><div class="orb two"></div>
+
+<section class="slide active">
+  <div class="print-tip">快捷键：← → 翻页；打印可另存 PDF</div>
+  <div class="hero">
+    <div class="kicker">Pose Estimation · Beginner Research Roadmap</div>
+    <h1>初学者最值得关注的<br><span class="grad">5 个姿态估计方向</span></h1>
+    <p class="sub">不是从零造大模型，而是在扎实基础上切入真实痛点：实时、全身、鲁棒、可信、开放关键点。</p>
+    <div class="meta">简约暗黑风格 HTML PPT｜资料整理至 2026-05-13</div>
+  </div>
+  <div class="footer"><span>姿态估计研究选题指南</span><span>1</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Core advice</div>
+  <h2>核心判断：基础能力打底，前沿问题切入</h2>
+  <div class="grid three" style="margin-top:34px">
+    <div class="card">
+      <div class="num blue">01</div>
+      <h3>不要只做“换模块刷 AP”</h3>
+      <p>普通 2D 姿态估计已经非常成熟，单纯加 attention、换 backbone，创新性通常不够。</p>
+    </div>
+    <div class="card">
+      <div class="num purple">02</div>
+      <h3>不要直接从零做基础模型</h3>
+      <p>Sapiens 等人体视觉基础模型代表前沿，但需要超大规模数据、算力和工程团队。</p>
+    </div>
+    <div class="card">
+      <div class="num green">03</div>
+      <h3>最优路线：基础任务 + 真实痛点</h3>
+      <p>选择实时、全身、遮挡、跨域、不确定性、少样本等具体问题，更容易做出成果。</p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:34px">建议目标：先跑通 MMPose / RTMPose / YOLO-pose / MediaPipe，再围绕真实场景失败案例做系统评估与改进。</p>
+  <div class="footer"><span>选题原则</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Five directions</div>
+  <h2>我推荐你优先关注的 5 个方向</h2>
+  <div class="path">
+    <div class="step"><div class="n">Direction 1</div><h3>实时 / 轻量化部署</h3><p>速度、延迟、端侧推理、工程可用性。</p><span class="tag blue">最容易做 demo</span></div>
+    <div class="step"><div class="n">Direction 2</div><h3>全身姿态估计</h3><p>身体、手、脸、足统一建模。</p><span class="tag purple">应用价值高</span></div>
+    <div class="step"><div class="n">Direction 3</div><h3>复杂场景鲁棒性</h3><p>遮挡、低光、远景、多人重叠、跨域。</p><span class="tag green">容易做分析</span></div>
+    <div class="step"><div class="n">Direction 4</div><h3>可信 / 不确定性</h3><p>模型是否知道自己“不确定”。</p><span class="tag orange">研究味强</span></div>
+    <div class="step"><div class="n">Direction 5</div><h3>开放关键点</h3><p>文本/视觉提示，任意对象关键点。</p><span class="tag blue">最前沿</span></div>
+  </div>
+  <div class="footer"><span>5 个方向从易到难、从应用到前沿</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 1</div>
+  <h2>方向一：实时 / 轻量化姿态估计</h2>
+  <div class="split">
+    <div>
+      <p class="quote">研究目标不是“最高 AP”，而是 <span class="grad">AP × FPS × 低延迟 × 可部署</span>。</p>
+      <p class="sub" style="font-size:21px;margin-top:22px">这个方向最适合初学者：工具成熟、实验成本可控、结果直观，也最贴近健身、直播、课堂、监控、机器人等应用。</p>
+    </div>
+    <div class="grid two">
+      <div class="card soft"><h3>核心问题</h3><p>如何在 CPU、移动端、Jetson、普通 GPU 上实时运行？</p></div>
+      <div class="card soft"><h3>常用指标</h3><p>AP、FPS、latency、参数量、FLOPs、显存、功耗。</p></div>
+      <div class="card soft"><h3>常用数据集</h3><p>COCO Keypoints、COCO-WholeBody、CrowdPose、PoseTrack。</p></div>
+      <div class="card soft"><h3>可做成果</h3><p>模型对比、端侧部署、蒸馏/量化、真实场景实时系统。</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>推荐指数：★★★★★</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 1 · Papers</div>
+  <h2>实时方向推荐论文</h2>
+  <table class="table">
+    <thead><tr><th>论文/模型</th><th>为什么推荐</th><th>你要重点看什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2303.07399" target="_blank">RTMPose, 2023</a></td><td>系统研究范式、架构、训练策略、部署；面向工业实时多人姿态。</td><td>SimCC/坐标分类、CSPNeXt、训练 recipe、CPU/GPU/移动端部署。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2312.07526" target="_blank">RTMO, CVPR 2024</a></td><td>一阶段实时多人姿态，结合 YOLO 框架与双 1D heatmap。</td><td>one-stage vs top-down；速度与精度如何平衡。</td></tr>
+      <tr><td><a href="https://docs.ultralytics.com/tasks/pose/" target="_blank">YOLO-pose / YOLO11 Pose</a></td><td>工程实践友好，训练、推理、导出、部署链路完整。</td><td>如何快速构建可展示系统；ONNX/TensorRT/移动端导出。</td></tr>
+      <tr><td><a href="https://mmpose.com/" target="_blank">MMPose</a></td><td>主流开源姿态估计工具箱，覆盖 RTMPose、RTMO、RTMW 等项目。</td><td>配置文件、数据集格式、评估脚本、模型库。</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">建议小课题：在同一批真实视频上比较 RTMPose、RTMO、YOLO-pose、MediaPipe 的 AP、FPS、遮挡失败率与部署成本。</p>
+  <div class="footer"><span>实时模型阅读清单</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 2</div>
+  <h2>方向二：全身姿态估计</h2>
+  <div class="matrix">
+    <div>
+      <p class="big">从 COCO 17 个身体点，扩展到身体、脸、手、脚的密集关键点。</p>
+      <p class="sub" style="font-size:20px;margin-top:18px">它与数字人、AIGC 姿态控制、舞蹈/健身分析、手势交互、AR/VR 等应用高度相关。</p>
+      <p class="note" style="margin-top:24px">这是“比基础 2D 更有应用价值，但又不需要直接做大模型”的好方向。</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>输出</h3><p>body + face + hands + feet，常见为 133 个左右关键点。</p></div>
+      <div class="card"><h3>难点</h3><p>手部和脸部尺度小；遮挡严重；不同数据集标注定义不一致。</p></div>
+      <div class="card"><h3>数据集</h3><p>COCO-WholeBody、Halpe、UBody、WholeBody3D。</p></div>
+      <div class="card"><h3>成果形式</h3><p>全身动作分析、手势识别、姿态驱动生成、细粒度错误评估。</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>推荐指数：★★★★★</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 2 · Papers</div>
+  <h2>全身姿态推荐论文</h2>
+  <table class="table">
+    <thead><tr><th>论文/模型</th><th>为什么推荐</th><th>你要重点看什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2407.08634" target="_blank">RTMW, 2024</a></td><td>实时多人全身姿态模型，融合 FPN 与 HEM，并使用多数据集对齐和两阶段蒸馏。</td><td>多尺度部件、全身标注对齐、实时部署。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2307.15880" target="_blank">DWPose, 2023</a></td><td>通过两阶段蒸馏提升全身姿态估计，常被 AIGC/ControlNet 社区使用。</td><td>教师-学生蒸馏、whole-body 数据融合。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2007.11858" target="_blank">COCO-WholeBody, ECCV 2020</a></td><td>全身姿态最重要的数据集之一，统一身体、脸、手、足标注。</td><td>关键点定义、评估方式、全身任务难点。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2012.13392" target="_blank">Deep Learning-Based HPE Survey</a></td><td>补充理解 2D/3D、单人/多人和数据集评估。</td><td>把全身姿态放回 HPE 总框架中。</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">建议小课题：比较 DWPose、RTMW、MediaPipe 在手部、脸部、脚部关键点上的失败模式，做一个“全身姿态错误类型库”。</p>
+  <div class="footer"><span>全身姿态阅读清单</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 3</div>
+  <h2>方向三：复杂场景鲁棒性</h2>
+  <div class="split">
+    <div>
+      <p class="quote">真实世界不会像 COCO 验证集一样干净。</p>
+      <p class="sub" style="font-size:20px;margin-top:22px">模型在公开榜单上很强，不代表在低光、远景、遮挡、运动模糊、拥挤人群、异常姿态中稳定。</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>遮挡</h3><p>手腕、脚踝、膝盖最容易漂移或被错误连接。</p></div>
+      <div class="card"><h3>小目标</h3><p>远景人体像素少，全身姿态里的手脸足尤其困难。</p></div>
+      <div class="card"><h3>跨域</h3><p>健身房、医院、红外、动漫、工厂环境都可能导致性能下降。</p></div>
+      <div class="card"><h3>视频抖动</h3><p>逐帧检测会造成关键点跳动、ID 切换、短时丢失。</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>推荐指数：★★★★★</span><span>8</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 3 · Papers</div>
+  <h2>鲁棒性方向推荐论文 / 数据集</h2>
+  <table class="table">
+    <thead><tr><th>论文/资源</th><th>为什么推荐</th><th>你要重点看什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/1808.08786" target="_blank">OCHuman, 2018/2019</a></td><td>专门关注严重遮挡人体的姿态估计与分割基准。</td><td>遮挡情况下的错误类型与评估。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/1812.00324" target="_blank">CrowdPose, CVPR 2019</a></td><td>面向拥挤场景的人体姿态估计数据集。</td><td>多人重叠、尺度变化、错连问题。</td></tr>
+      <tr><td><a href="https://posetrack.net/" target="_blank">PoseTrack</a></td><td>视频多人姿态与跟踪任务基准。</td><td>mAP、MOTA、IDF1、时间一致性。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2408.12569" target="_blank">Sapiens, ECCV 2024</a></td><td>大规模人体图像预训练带来 in-the-wild 泛化能力。</td><td>人体中心预训练如何提升复杂场景泛化。</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">建议小课题：构建一个 200–1000 张的真实复杂场景测试集，系统比较模型在遮挡、低光、远景、多人重叠下的失效类型。</p>
+  <div class="footer"><span>鲁棒性阅读清单</span><span>9</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 4</div>
+  <h2>方向四：可信 / 不确定性姿态估计</h2>
+  <div class="matrix">
+    <div>
+      <p class="big">高 AP 不等于可信。真正可靠的系统应该知道：哪些点准确，哪些点不确定，哪些点可能在画外。</p>
+      <p class="sub" style="font-size:20px;margin-top:18px">这个方向适合想做学术研究的初学者，因为它比“再涨 0.2 AP”更有问题意识。</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>核心问题</h3><p>模型是否能拒绝错误？置信度是否校准？遮挡点是否应该强行预测？</p></div>
+      <div class="card"><h3>常用指标</h3><p>AP、OKS、Ex-OKS、ECE、可见性准确率、错误检测率。</p></div>
+      <div class="card"><h3>应用场景</h3><p>医疗、康复、体育裁判、工业安全、人机交互。</p></div>
+      <div class="card"><h3>成果形式</h3><p>不确定性可视化、错误过滤器、可靠性评估协议。</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>推荐指数：★★★★☆</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 4 · Papers</div>
+  <h2>可信姿态推荐论文</h2>
+  <table class="table">
+    <thead><tr><th>论文/模型</th><th>为什么推荐</th><th>你要重点看什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2412.02254" target="_blank">ProbPose, CVPR 2025</a></td><td>用概率图替代未校准 heatmap，并显式预测画内、画外和可见性概率。</td><td>概率建模、CropCOCO、Ex-OKS、边界/画外关键点。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2107.11291" target="_blank">RLE, ICCV 2021</a></td><td>把人体姿态回归建模为带不确定性的残差似然估计。</td><td>坐标回归中的不确定性建模。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/1910.06278" target="_blank">DARK, CVPR 2020</a></td><td>分析 heatmap 编码/解码误差，提升坐标定位精度。</td><td>为什么关键点表示会影响误差与置信度。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2408.12569" target="_blank">Sapiens, ECCV 2024</a></td><td>可作为强 backbone，帮助研究复杂场景和少标注下的可靠性。</td><td>强预训练模型是否真的更可信。</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">建议小课题：对 RTMPose/ViTPose/YOLO-pose 的置信度做校准分析，设计“低可信关键点过滤 + 时序修复”方案。</p>
+  <div class="footer"><span>可信姿态阅读清单</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 5</div>
+  <h2>方向五：开放关键点 / 类别无关姿态估计</h2>
+  <div class="split">
+    <div>
+      <p class="quote">从“固定人体关键点”走向 <span class="grad">任意类别、任意定义、可提示关键点</span>。</p>
+      <p class="sub" style="font-size:20px;margin-top:22px">这是最前沿但也更难的方向。适合你掌握基础后，用少样本、新类别或垂直场景作为切口。</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>文本提示</h3><p>用“left eye / wrist / handle tip”等文本定义关键点。</p></div>
+      <div class="card"><h3>视觉提示</h3><p>给一张支持图和标注点，让模型在查询图上找同类点。</p></div>
+      <div class="card"><h3>类别无关</h3><p>同一个模型适配动物、工具、服装、机器人、人体。</p></div>
+      <div class="card"><h3>少样本</h3><p>新类别无需大规模标注，几张支持样本即可迁移。</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>推荐指数：★★★★☆</span><span>12</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Direction 5 · Papers</div>
+  <h2>开放关键点推荐论文</h2>
+  <table class="table">
+    <thead><tr><th>论文/模型</th><th>为什么推荐</th><th>你要重点看什么</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2310.08530" target="_blank">X-Pose, ECCV 2024</a></td><td>端到端 prompt-based keypoint detection，支持文本、视觉、多模态提示检测任意关键点。</td><td>prompt 设计、UniKPT 数据集、跨类别泛化。</td></tr>
+      <tr><td><a href="https://github.com/IDEA-Research/X-Pose" target="_blank">UniKPT 数据集</a></td><td>整合 13 个关键点数据集、338 个关键点定义、1237 个类别和 40 万+ 实例。</td><td>如何统一不同类别和不同骨架定义。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2311.17891" target="_blank">Pose Anything, ECCV 2024</a></td><td>类别无关姿态估计，使用图结构关系处理少样本关键点定位。</td><td>Graph Transformer Decoder、MP-100、1-shot 设置。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2411.16781" target="_blank">UniPose, CVPR 2025</a></td><td>用 LLM 统一姿态理解、生成和编辑，连接文本、图像和 3D 姿态。</td><td>姿态 tokenization、多模态交互、姿态作为语言。</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">建议小课题：选择一个垂直对象类别，例如康复器械、服装、机器人手臂或动物，做少样本关键点定义与模型评估。</p>
+  <div class="footer"><span>开放关键点阅读清单</span><span>13</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Background frontier</div>
+  <h2>背景前沿：人体视觉基础模型</h2>
+  <div class="grid three">
+    <div class="card">
+      <h3>Sapiens</h3>
+      <p>Meta 的人体视觉基础模型，统一支持 2D 姿态、人体部件分割、深度、表面法线等任务。</p>
+      <span class="tag blue">ECCV 2024</span>
+    </div>
+    <div class="card">
+      <h3>为什么不建议从零做</h3>
+      <p>需要超大规模人体图像预训练、高分辨率 ViT、强工程与算力资源。</p>
+      <span class="tag orange">门槛高</span>
+    </div>
+    <div class="card">
+      <h3>你应该怎么用</h3>
+      <p>把它当成强 baseline、强 backbone 或研究参照，分析它在复杂场景和少标注场景的泛化能力。</p>
+      <span class="tag green">可作为工具</span>
+    </div>
+  </div>
+  <p class="note" style="margin-top:30px">初学者最好不要“复刻 Sapiens”，而是研究：它在哪些场景失效？能否蒸馏成轻量模型？能否服务全身/可信/开放关键点？</p>
+  <div class="footer"><span>基础模型是背景，不一定是第一个选题</span><span>14</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Comparison</div>
+  <h2>5 个方向怎么选？</h2>
+  <table class="table">
+    <thead><tr><th>方向</th><th>难度</th><th>成果速度</th><th>适合人群</th><th>推荐切口</th></tr></thead>
+    <tbody>
+      <tr><td>实时/轻量化</td><td>中</td><td>快</td><td>想做 demo、项目、应用落地</td><td>模型对比 + 部署优化 + 场景系统</td></tr>
+      <tr><td>全身姿态</td><td>中</td><td>快-中</td><td>对数字人、AIGC、动作分析感兴趣</td><td>手脸足错误分析、动作评分、姿态驱动</td></tr>
+      <tr><td>复杂场景鲁棒性</td><td>中</td><td>中</td><td>想做扎实实验或课程论文</td><td>遮挡/低光/拥挤测试集 + 失败模式分析</td></tr>
+      <tr><td>可信/不确定性</td><td>中-高</td><td>中</td><td>想做学术研究</td><td>置信校准、画外点、可见性、错误过滤</td></tr>
+      <tr><td>开放关键点</td><td>高</td><td>慢</td><td>想做前沿探索</td><td>少样本关键点、新类别、prompt 设计</td></tr>
+    </tbody>
+  </table>
+  <div class="footer"><span>方向选择矩阵</span><span>15</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Starter project ideas</div>
+  <h2>最容易做出成果的 6 个小课题</h2>
+  <div class="grid two">
+    <div class="card"><h3>1. 真实场景姿态模型横评</h3><p>比较 RTMPose、RTMO、YOLO-pose、MediaPipe、ViTPose 在同一视频集上的速度、误差和失败类型。</p></div>
+    <div class="card"><h3>2. 全身姿态动作分析系统</h3><p>用 RTMW/DWPose 做健身、舞蹈、康复动作评分，可视化手、脚、身体轨迹。</p></div>
+    <div class="card"><h3>3. 遮挡鲁棒性测试集</h3><p>构建遮挡/拥挤/低光数据子集，设计错误分类标准并做模型对比。</p></div>
+    <div class="card"><h3>4. 关键点置信度校准</h3><p>分析模型置信度是否可靠，设计低可信关键点过滤与可视化。</p></div>
+    <div class="card"><h3>5. 姿态时序稳定性增强</h3><p>对逐帧检测结果做 smoothing、短时补全、ID 跟踪，减少抖动。</p></div>
+    <div class="card"><h3>6. 少样本新类别关键点</h3><p>用 X-Pose / Pose Anything 在动物、工具、服装、机器人等新类别上做验证。</p></div>
+  </div>
+  <div class="footer"><span>可落地选题</span><span>16</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Reading plan</div>
+  <h2>建议阅读顺序</h2>
+  <div class="path">
+    <div class="step"><div class="n">Week 1</div><h3>基础</h3><p>读 2D HPE survey，理解 keypoint、heatmap、OKS、AP、top-down。</p></div>
+    <div class="step"><div class="n">Week 2</div><h3>工具</h3><p>跑 MMPose、RTMPose、YOLO-pose、MediaPipe demo。</p></div>
+    <div class="step"><div class="n">Week 3</div><h3>实时</h3><p>读 RTMPose、RTMO，做同平台速度/精度对比。</p></div>
+    <div class="step"><div class="n">Week 4</div><h3>全身</h3><p>读 RTMW、DWPose，观察手、脸、脚失败样例。</p></div>
+    <div class="step"><div class="n">Week 5+</div><h3>前沿</h3><p>读 ProbPose、X-Pose、Pose Anything、Sapiens，确定研究切口。</p></div>
+  </div>
+  <div class="footer"><span>学习路线</span><span>17</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Surveys</div>
+  <h2>近年综述推荐</h2>
+  <table class="table">
+    <thead><tr><th>综述</th><th>适合解决什么问题</th><th>阅读建议</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://link.springer.com/article/10.1007/s10462-025-11430-4" target="_blank">A survey on deep learning for 2D and 3D HPE, 2025</a></td><td>建立 2D/3D、单人/多人、图像/视频、数据集与指标的整体地图。</td><td>先读目录和分类图，再按方向细读。</td></tr>
+      <tr><td><a href="https://link.springer.com/article/10.1007/s10462-024-11060-2" target="_blank">A systematic survey on HPE: upstream and downstream, 2024/2025</a></td><td>理解姿态估计和动作识别、步态、医疗、健身、人机交互的关系。</td><td>适合做应用选题前阅读。</td></tr>
+      <tr><td><a href="https://www.sciencedirect.com/science/article/pii/S0925231225008823" target="_blank">A review of transformer-based HPE, 2025</a></td><td>理解 Transformer、ViT、DETR、时序建模在姿态估计中的作用。</td><td>读完基础模型后再看。</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2204.07370" target="_blank">2D Human Pose Estimation: A Survey, 2022</a></td><td>系统掌握 2D 姿态估计经典方法、网络、训练策略和后处理。</td><td>初学者第一篇可选。</td></tr>
+    </tbody>
+  </table>
+  <div class="footer"><span>综述阅读清单</span><span>18</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final recommendation</div>
+  <h2>我的最终建议</h2>
+  <div style="max-width:1050px;margin-top:36px">
+    <div class="check">如果你想最快做出可展示成果：选“实时姿态 + 应用系统”。</div>
+    <div class="check">如果你想兼顾应用和前沿：选“全身姿态 + 动作分析 / AIGC 控制”。</div>
+    <div class="check">如果你想写课程论文或小论文：选“复杂场景鲁棒性评估与改进”。</div>
+    <div class="check">如果你想深入学术：选“可信/不确定性姿态估计”。</div>
+    <div class="check">如果你想挑战最前沿：选“开放关键点 / 类别无关姿态估计”。</div>
+  </div>
+  <p class="quote grad" style="margin-top:42px">最推荐的起步题目：面向真实复杂场景的 2D / 全身姿态估计模型评估与鲁棒性改进。</p>
+  <div class="footer"><span>Takeaway</span><span>19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Reference links</div>
+  <h2>主要参考链接</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>核心论文</h3>
+      <p><a href="https://arxiv.org/abs/2303.07399" target="_blank">RTMPose</a> · <a href="https://arxiv.org/abs/2312.07526" target="_blank">RTMO</a> · <a href="https://arxiv.org/abs/2407.08634" target="_blank">RTMW</a></p>
+      <p><a href="https://arxiv.org/abs/2310.08530" target="_blank">X-Pose</a> · <a href="https://arxiv.org/abs/2311.17891" target="_blank">Pose Anything</a> · <a href="https://arxiv.org/abs/2412.02254" target="_blank">ProbPose</a></p>
+      <p><a href="https://arxiv.org/abs/2408.12569" target="_blank">Sapiens</a> · <a href="https://arxiv.org/abs/2411.16781" target="_blank">UniPose</a> · <a href="https://arxiv.org/abs/2307.15880" target="_blank">DWPose</a></p>
+    </div>
+    <div class="card">
+      <h3>工具与数据集</h3>
+      <p><a href="https://mmpose.com/" target="_blank">MMPose</a> · <a href="https://docs.ultralytics.com/tasks/pose/" target="_blank">YOLO Pose</a> · <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank">MediaPipe Pose Landmarker</a></p>
+      <p><a href="https://arxiv.org/abs/2007.11858" target="_blank">COCO-WholeBody</a> · <a href="https://arxiv.org/abs/1808.08786" target="_blank">OCHuman</a> · <a href="https://arxiv.org/abs/1812.00324" target="_blank">CrowdPose</a> · <a href="https://posetrack.net/" target="_blank">PoseTrack</a></p>
+      <p><a href="https://link.springer.com/article/10.1007/s10462-025-11430-4" target="_blank">2025 HPE Survey</a> · <a href="https://www.sciencedirect.com/science/article/pii/S0925231225008823" target="_blank">Transformer HPE Review</a></p>
+    </div>
+  </div>
+  <div class="footer"><span>点击可打开论文/项目</span><span>20</span></div>
+</section>
+
+</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="nav"><button onclick="prev()">‹</button><button onclick="next()">›</button></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let i=0;
+function show(n){i=(n+slides.length)%slides.length; slides.forEach((s,k)=>s.classList.toggle('active',k===i)); document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';}
+function next(){show(i+1)} function prev(){show(i-1)}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
+});
+show(0);
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2D 姿态估计综述（不含3D）</title>
+<style>
+:root{--bg:#fff;--ink:#111;--muted:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--blue:#0071e3;--silver:#86868b;}
+*{box-sizing:border-box} body{margin:0;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;overflow:hidden} 
+.deck{width:100vw;height:100vh;position:relative;background:#fff}.slide{display:none;width:100vw;height:100vh;padding:70px 88px 64px 88px;position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,#f7f7fa 0,#fff 36%,#fff 100%)}.slide.active{display:block;animation:fade .25s ease}@keyframes fade{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.kicker{font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:18px}.title .kicker{margin-top:40px}h1{font-size:64px;line-height:1.02;letter-spacing:-.055em;margin:0 0 34px;font-weight:800;max-width:1040px}h2{font-size:42px;line-height:1.1;letter-spacing:-.035em;margin:0 0 18px;font-weight:780}h3{font-size:25px;line-height:1.15;letter-spacing:-.025em;margin:0 0 12px}p{font-size:20px;line-height:1.45;margin:0 0 14px}.lead{font-size:30px;line-height:1.25;letter-spacing:-.035em}.muted{color:var(--muted)}b{font-weight:750}.slide-number{position:fixed;right:34px;bottom:26px;font-size:14px;color:var(--silver);z-index:20}.controls{position:fixed;left:34px;bottom:24px;z-index:20;display:flex;gap:10px}.controls button{border:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-radius:999px;padding:8px 13px;font-size:13px;color:#333;cursor:pointer}.progress{position:fixed;top:0;left:0;height:4px;background:var(--blue);width:0;z-index:30;transition:width .2s ease}.hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);color:#a1a1a6;font-size:13px;z-index:20}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center;height:68%}.big-number{font-size:190px;letter-spacing:-.08em;font-weight:850;text-align:center;background:linear-gradient(135deg,#111,#777);-webkit-background-clip:text;color:transparent}.columns{display:grid;gap:22px;margin-top:18px}.columns.two{grid-template-columns:1fr 1fr}.columns.three{grid-template-columns:repeat(3,1fr)}.columns>div,.metric,.profile>div,.trend-grid>div{border-top:1px solid var(--line);padding-top:20px}.columns p,.profile p,.map small,.compact span{color:#3a3a3c}.note{margin-top:26px;background:var(--soft);border-radius:28px;padding:22px 26px;font-size:20px;line-height:1.4;color:#333}.map{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px}.map div{min-height:162px;border:1px solid var(--line);border-radius:30px;padding:22px;background:rgba(255,255,255,.7);box-shadow:0 12px 40px rgba(0,0,0,.04)}.map span{display:block;color:var(--blue);font-size:14px;font-weight:700;margin-bottom:12px}.map b{display:block;font-size:25px;letter-spacing:-.025em;margin-bottom:10px}.map small{display:block;font-size:16px;line-height:1.35}.timeline{margin-top:8px;border-left:2px solid var(--line);padding-left:30px}.timeline div{display:grid;grid-template-columns:150px 1fr;gap:18px;margin:0 0 22px;align-items:start}.timeline b{font-size:24px;letter-spacing:-.02em}.timeline span{font-size:21px;line-height:1.35;color:#333}.timeline.weeks div{grid-template-columns:110px 1fr;margin-bottom:28px}.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 38px}.flow div{background:var(--soft);border-radius:999px;padding:18px 22px;font-size:20px;font-weight:700;text-align:center;min-width:150px}.flow span{color:var(--silver);font-size:28px}table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px;line-height:1.35;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}th{background:#f5f5f7;text-align:left;font-size:15px;color:#555;padding:14px 16px;border-bottom:1px solid var(--line)}td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}.profile{display:grid;grid-template-columns:repeat(3,1fr);gap:23px;margin-top:4px}.profile.four{grid-template-columns:repeat(3,1fr)}.profile h3{font-size:23px}.profile p{font-size:18px}.compact{margin-top:30px}.compact div{background:var(--soft);border-radius:24px;padding:18px;border-top:0}.compact b{display:block;font-size:20px;margin-bottom:10px}.compact span{display:block;font-size:17px;line-height:1.4}.trend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.trend-grid b{display:inline-flex;width:36px;height:36px;border-radius:50%;background:#111;color:#fff;align-items:center;justify-content:center;margin-bottom:18px}.trend-grid p{font-size:18px;color:#3a3a3c}.checklist{display:grid;gap:16px;margin-top:20px}.checklist div{font-size:22px;line-height:1.35;border-bottom:1px solid var(--line);padding:0 0 16px}.refs p{font-size:17px;line-height:1.35;color:#333}.closing{max-width:1100px;margin-top:80px}.closing p:first-child{font-size:32px;line-height:1.2;letter-spacing:-.03em}.closing h2{font-size:50px;line-height:1.08;margin:26px 0 24px;letter-spacing:-.045em}.footer-logo{position:fixed;top:28px;right:34px;font-size:13px;color:#b1b1b7;z-index:20}
+@media print{body{overflow:visible}.deck{height:auto}.slide{display:block !important;position:relative;page-break-after:always;width:100vw;height:100vh}.controls,.hint,.progress,.slide-number,.footer-logo{display:none}}
+@media(max-width:900px){.slide{padding:48px 32px;overflow:auto}.map,.columns.three,.profile,.trend-grid{grid-template-columns:1fr}.columns.two,.hero-grid{grid-template-columns:1fr}h1{font-size:44px}.lead{font-size:24px}.big-number{display:none}body{overflow:auto}.slide{height:auto;min-height:100vh}.hint,.controls{display:none}}
+</style>
+</head>
+<body>
+<div class="progress"></div>
+<div class="footer-logo">2D Pose Estimation Survey</div>
+<main class="deck"><section class="slide title"><div class="kicker">不含 3D：快速理解每个小方向</div><h1>2D 姿态估计综述</h1>
+<div class="hero-grid">
+  <div>
+    <p class="lead">这份 HTML PPT 聚焦 <b>2D/图像平面</b> 的姿态估计：人体、全身、手部、人脸、动物、视频跟踪、实时部署与鲁棒性。</p>
+    <p class="muted">目标：帮你在 30–45 分钟内建立研究地图，知道每个方向看什么、用什么数据集、常用什么模型、如何评价。</p>
+  </div>
+  <div class="big-number">2D</div>
+</div>
+</section>
+<section class="slide "><div class="kicker">先建立地图，再选方向深入</div><h1>阅读方式</h1>
+<div class="columns three">
+  <div><h3>先看任务</h3><p>单人、多人、全身、手、人脸、动物、视频。</p></div>
+  <div><h3>再看范式</h3><p>Top-down、Bottom-up、One-stage、Transformer、轻量化。</p></div>
+  <div><h3>最后看指标</h3><p>AP/OKS、PCK/PCKh、NME、MOTA、FPS、延迟。</p></div>
+</div>
+<div class="note">建议：如果你是初学者，先掌握人体 2D 单人和多人，再拓展到全身、手、人脸、动物。</div>
+</section>
+<section class="slide "><div class="kicker">从“关键点检测”扩展到“复杂场景理解”</div><h1>2D 姿态估计的研究地图</h1>
+<div class="map">
+  <div><span>基础主线</span><b>单人 2D Body</b><small>裁剪一个人 → 预测身体关键点</small></div>
+  <div><span>真实场景</span><b>多人 2D Body</b><small>Top-down / Bottom-up / One-stage</small></div>
+  <div><span>更细粒度</span><b>Whole-body</b><small>身体 + 脚 + 手 + 脸</small></div>
+  <div><span>局部结构</span><b>Hand / Face</b><small>高密度关键点，遮挡与形变更强</small></div>
+  <div><span>跨物种</span><b>Animal Pose</b><small>生物行为学、物种泛化</small></div>
+  <div><span>时序场景</span><b>Video / Tracking</b><small>跨帧一致、身份保持、遮挡恢复</small></div>
+  <div><span>工程落地</span><b>Real-time / Edge</b><small>FPS、延迟、模型大小、部署</small></div>
+  <div><span>研究前沿</span><b>Transformer / Generalist</b><small>统一任务、多数据集预训练</small></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">你需要记住的关键节点</div><h1>2D 姿态估计的发展脉络</h1>
+<div class="timeline">
+  <div><b>传统方法</b><span>图模型、人体部件模型、手工特征</span></div>
+  <div><b>2014–2016</b><span>DeepPose、CPM、Stacked Hourglass：深度网络成为主流</span></div>
+  <div><b>2017–2018</b><span>OpenPose/PAF：实时多人 Bottom-up 范式被广泛使用</span></div>
+  <div><b>2018–2019</b><span>SimpleBaseline、HRNet：Top-down 高精度热图路线成熟</span></div>
+  <div><b>2019–2021</b><span>HigherHRNet、CrowdPose、OCHuman：拥挤/遮挡和尺度问题被重视</span></div>
+  <div><b>2022–2023</b><span>ViTPose、RTMPose：Transformer 与实时工业化部署增强</span></div>
+  <div><b>2024–2026</b><span>One-stage、通用姿态模型、多任务预训练、移动端/边缘端优化</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">几乎所有方向都绕不开这条链路</div><h1>通用工作流</h1>
+<div class="flow">
+  <div>输入图像/视频</div><span>→</span><div>人/部位检测或裁剪</div><span>→</span><div>关键点定位</div><span>→</span><div>后处理</div><span>→</span><div>评估与部署</div>
+</div>
+<div class="columns two">
+  <div><h3>关键点怎么表示？</h3><p><b>Heatmap</b>：为每个关键点预测概率图，峰值即位置。精度高、最常见。<br><b>Regression</b>：直接输出坐标，速度快但早期较难训练。<br><b>SimCC/分类式坐标</b>：把 x/y 坐标离散分类，兼顾精度和效率。</p></div>
+  <div><h3>为什么后处理重要？</h3><p>NMS、坐标偏移修正、flip test、多尺度测试、关键点分组、跟踪关联，都会显著影响最终 AP 或 PCK。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">先认识这些名字，读论文会轻松很多</div><h1>常用数据集总览</h1>
+<table>
+<tr><th>方向</th><th>常用数据集</th><th>核心特点</th><th>常见指标</th></tr>
+<tr><td>2D 人体</td><td>COCO Keypoints, MPII, AIC</td><td>通用人体关键点；COCO 是多人基准核心</td><td>AP/OKS, AR, PCK/PCKh</td></tr>
+<tr><td>拥挤/遮挡</td><td>CrowdPose, OCHuman</td><td>多人重叠、遮挡、干扰关节</td><td>AP/OKS, AP<sub>M</sub>, AP<sub>H</sub></td></tr>
+<tr><td>全身</td><td>COCO-WholeBody, Halpe</td><td>身体、脚、手、脸大量关键点</td><td>整体 AP 与各部位 AP</td></tr>
+<tr><td>视频/跟踪</td><td>PoseTrack</td><td>视频序列、身份 ID、遮挡恢复</td><td>mAP, MOTA, IDF1</td></tr>
+<tr><td>手部</td><td>OneHand10K, FreiHAND, RHD</td><td>手指密集关键点、手势、遮挡</td><td>PCK, AUC, EPE</td></tr>
+<tr><td>人脸</td><td>300W, WFLW, AFLW</td><td>68/98 点人脸对齐，姿态/表情/遮挡</td><td>NME, AUC, Failure Rate</td></tr>
+<tr><td>动物</td><td>AP-10K, AnimalPose, DeepLabCut/SLEAP 自定义数据</td><td>跨物种、行为分析、标注少</td><td>PCK, AP/OKS, tracking metrics</td></tr>
+</table>
+</section>
+<section class="slide "><div class="kicker">指标决定了论文在优化什么</div><h1>评估指标怎么读</h1>
+<div class="columns two">
+  <div class="metric"><h3>人体 2D</h3><p><b>OKS</b> 类似检测中的 IoU，会考虑关键点距离、目标尺度和关键点标注方差。COCO 常报告 AP/AP50/AP75/APM/APL/AR。</p><p><b>PCK/PCKh</b> 判断预测点是否落在阈值范围内，MPII 常用 PCKh。</p></div>
+  <div class="metric"><h3>局部/视频/工程</h3><p><b>NME</b> 常用于人脸关键点，按眼距或人脸框归一化误差。</p><p><b>MOTA/IDF1</b> 用于视频 pose tracking，评价身份跟踪与漏检误检。</p><p><b>FPS/Latency/FLOPs/Params</b> 用于实时部署。</p></div>
+</div>
+<div class="note">读表格时不要只看 AP：还要看输入分辨率、是否使用检测器、是否 flip test、多尺度测试、推理硬件和 batch size。</div>
+</section>
+<section class="slide "><div class="kicker">最适合入门的基础方向</div><h1>方向 1：单人 2D 人体姿态估计</h1>
+<div class="profile">
+  <div><h3>研究问题</h3><p>给定一个人的裁剪框，预测身体关键点。重点是关键点定位精度，而不是多人分组。</p></div>
+  <div><h3>常用数据集</h3><p>MPII、COCO person crop、LSP/LSPET；训练时常把 COCO、MPII、AIC 混合。</p></div>
+  <div><h3>常用模型</h3><p>SimpleBaseline、Stacked Hourglass、CPN、MSPN、HRNet、DARK、UDP、ViTPose、RTMPose。</p></div>
+  <div><h3>近年发展</h3><p>从热图网络转向更好的坐标解码、Transformer backbone、分类式坐标表示、数据增强与蒸馏。</p></div>
+  <div><h3>指标</h3><p>COCO AP/OKS，MPII PCKh；工程里还看 FPS、延迟和模型大小。</p></div>
+  <div><h3>注意点</h3><p>裁剪框质量会影响结果；热图分辨率、输入大小、sigma、坐标后处理会影响小数点级定位。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">检测人，再估计每个人</div><h1>方向 2：Top-down 多人姿态估计</h1>
+<div class="columns two">
+  <div><h3>核心思想</h3><p>先用目标检测器找出每个人的 bbox，再把每个 bbox 裁剪送入单人姿态模型。优点是精度高、容易理解；缺点是速度随人数增加，且依赖检测器质量。</p></div>
+  <div><h3>常用数据集与指标</h3><p>COCO Keypoints、CrowdPose、OCHuman。主要用 AP/OKS；拥挤场景还看 CrowdPose 的 easy/medium/hard 分组表现。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>HRNet、SimpleBaseline、AlphaPose、ViTPose、RTMPose</span></div>
+  <div><b>近年发展</b><span>更强检测器、更强 backbone、无偏坐标编码、实时化与蒸馏</span></div>
+  <div><b>关键参数</b><span>detector AP、bbox padding、输入分辨率、NMS 阈值、flip/multiscale</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">先找所有关节，再组合成人</div><h1>方向 3：Bottom-up 多人姿态估计</h1>
+<div class="columns two">
+  <div><h3>核心思想</h3><p>在整张图上预测所有人的关键点，然后通过肢体亲和关系或嵌入向量把关节分组。优势是推理次数不随人数线性增长；难点是分组、遮挡和小人尺度。</p></div>
+  <div><h3>常用数据集与指标</h3><p>COCO、CrowdPose、OCHuman。用 AP/OKS；拥挤和遮挡场景更能体现 Bottom-up 分组能力。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>OpenPose/PAF、Associative Embedding、PersonLab、HigherHRNet、DEKR</span></div>
+  <div><b>近年发展</b><span>尺度感知、高分辨率特征、端到端分组、与检测器范式融合</span></div>
+  <div><b>注意点</b><span>小目标、近距离多人、交叉肢体、关节归属错误是主要挑战</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">检测与姿态一次完成</div><h1>方向 4：One-stage / 端到端多人姿态估计</h1>
+<div class="profile four">
+  <div><h3>研究问题</h3><p>不再严格分成“检测人 + 单人姿态”或“关键点 + 分组”，而是在一次前向中输出人框与关键点。</p></div>
+  <div><h3>常用模型</h3><p>YOLO-Pose、RTMO、ED-Pose、PETR/Query-based pose、基于 DETR/YOLO 的关键点检测框架。</p></div>
+  <div><h3>常用数据集</h3><p>COCO、CrowdPose、OCHuman、COCO-WholeBody。</p></div>
+  <div><h3>近年发展</h3><p>从热图后处理转向端到端检测式输出；更适合实时、部署和统一多任务。</p></div>
+  <div><h3>指标</h3><p>AP/OKS + FPS/Latency；如果是工业方案，延迟常比极限 AP 更重要。</p></div>
+  <div><h3>注意点</h3><p>论文之间要比较是否使用同样输入尺寸、检测/后处理策略、测试增强和硬件。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">身体、脚、手、脸一起估计</div><h1>方向 5：全身姿态估计 Whole-body</h1>
+<div class="profile">
+  <div><h3>研究问题</h3><p>从 17 个身体关键点扩展到更细粒度的人体结构，例如 COCO-WholeBody 常包含身体、脚、手、脸等关键点。</p></div>
+  <div><h3>常用数据集</h3><p>COCO-WholeBody、Halpe、WholeBody-Face/Hand 子集。</p></div>
+  <div><h3>常用模型</h3><p>OpenPose Whole-body、HRNet/ViTPose 多任务版本、RTMPose WholeBody、DWPose、MMPose 全身模型。</p></div>
+  <div><h3>近年发展</h3><p>从分开检测身体/手/脸，走向统一模型；更关注小部位、遮挡和推理速度。</p></div>
+  <div><h3>指标</h3><p>整体 AP，也会分 body/foot/face/hand 报告 AP；不同部位难度和尺度差异很大。</p></div>
+  <div><h3>应用</h3><p>虚拟人、数字人、舞蹈/健身、动作捕捉、手势交互、视频生成姿态控制。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">局部密集结构，遮挡尤其重要</div><h1>方向 6：2D 手部关键点估计</h1>
+<div class="columns two">
+  <div><h3>研究问题</h3><p>定位手腕和手指关节，常见 21 个关键点。这里聚焦 2D 图像坐标；涉及深度/形状的内容不展开。</p></div>
+  <div><h3>常用数据集</h3><p>OneHand10K、FreiHAND、RHD、InterHand2.6M 的 2D 标注、COCO-WholeBody hand 子集、自采手势数据。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>MediaPipe Hands、HRNet/RTMPose hand、OpenPose hand、轻量 CNN/Transformer</span></div>
+  <div><b>指标</b><span>PCK、AUC、EPE/像素误差、FPS、误检率</span></div>
+  <div><b>难点</b><span>手指自遮挡、左右手交互、运动模糊、小尺度、手持物遮挡</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">表情、头部姿态与遮挡的精细定位</div><h1>方向 7：人脸关键点 / Face Alignment</h1>
+<div class="profile four">
+  <div><h3>研究问题</h3><p>定位眼角、鼻尖、嘴角、脸轮廓等关键点，常见 68 点或 98 点。</p></div>
+  <div><h3>常用数据集</h3><p>300W、WFLW、AFLW、COFW、Menpo。</p></div>
+  <div><h3>常用模型</h3><p>FAN、LAB、PFLD、HRNet、MobileFace/轻量 landmark 模型、Transformer-based face alignment。</p></div>
+  <div><h3>近年发展</h3><p>从单纯高精度走向移动端实时、遮挡鲁棒、多任务联合：检测、对齐、表情、头姿。</p></div>
+  <div><h3>指标</h3><p>NME、AUC、Failure Rate；不同论文归一化方式不同，比较时要小心。</p></div>
+  <div><h3>应用</h3><p>人脸识别预处理、美颜、表情分析、AR 贴纸、驾驶员状态监测。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">从人类关键点推广到动物行为分析</div><h1>方向 8：动物姿态估计</h1>
+<div class="profile">
+  <div><h3>研究问题</h3><p>估计动物身体部位位置，用于行为学、神经科学、生态保护和动物运动分析。</p></div>
+  <div><h3>常用数据集</h3><p>AP-10K、AnimalPose、Horse-10、MacaquePose；实验室常用 DeepLabCut/SLEAP 自定义标注数据。</p></div>
+  <div><h3>常用工具/模型</h3><p>DeepLabCut、SLEAP、MMPose animal configs、HRNet/ViTPose 迁移、少样本微调。</p></div>
+  <div><h3>近年发展</h3><p>从单一物种小数据集，走向跨物种泛化、多动物跟踪、主动学习和少标注训练。</p></div>
+  <div><h3>指标</h3><p>PCK、AP/OKS、追踪中的身份一致性；实际项目还看标注成本和跨视频泛化。</p></div>
+  <div><h3>注意点</h3><p>动物骨架定义不统一；不同物种间关键点语义不完全一致，迁移学习非常重要。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">不仅要准，还要跨帧稳定</div><h1>方向 9：视频姿态估计与 Pose Tracking</h1>
+<div class="columns two">
+  <div><h3>研究问题</h3><p>在视频中持续估计每个人的姿态并保持身份 ID。相比单帧任务，多了时序一致性、遮挡恢复、身份切换和轨迹平滑。</p></div>
+  <div><h3>常用数据集</h3><p>PoseTrack 2017/2018/2021、JHMDB、Penn Action、AVA/Kinetics-Pose 衍生标注。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>PoseFlow、Detect-and-track、Tracktor+pose、TCN/GCN/Temporal Transformer、ByteTrack/DeepSORT + pose</span></div>
+  <div><b>指标</b><span>mAP、MOTA、IDF1、ID Switch、轨迹完整度</span></div>
+  <div><b>近年发展</b><span>检测跟踪融合、时序注意力、遮挡后重识别、端到端视频姿态</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">真实场景中最常见的失败来源</div><h1>方向 10：拥挤、遮挡与鲁棒性</h1>
+<div class="profile four">
+  <div><h3>研究问题</h3><p>多人重叠、身体截断、低分辨率、运动模糊、异常姿态、场景域偏移下仍要稳定。</p></div>
+  <div><h3>常用数据集</h3><p>CrowdPose、OCHuman、COCO crowded/occluded subsets、PoseTrack occlusion 场景。</p></div>
+  <div><h3>常用模型/策略</h3><p>AlphaPose/RMPE、HigherHRNet、DEKR、RTMO、遮挡增强、合成遮挡、姿态先验、全局关联。</p></div>
+  <div><h3>近年发展</h3><p>从单纯提高平均 AP，转向专门评估 hard cases：遮挡、拥挤、小人、跨域。</p></div>
+  <div><h3>指标</h3><p>AP/OKS，按 easy/medium/hard、APM/APL、小目标/遮挡子集分层分析。</p></div>
+  <div><h3>注意点</h3><p>一个模型在 COCO 上高 AP，不一定在真实监控、体育、舞台、工厂场景中稳定。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">研究和落地之间的桥</div><h1>方向 11：轻量化与实时部署</h1>
+<div class="columns two">
+  <div><h3>研究问题</h3><p>在 CPU、手机、边缘设备或浏览器端实时运行，且精度可接受。重点不是只刷 AP，而是在延迟、功耗、模型大小和精度间找平衡。</p></div>
+  <div><h3>常用数据集/评估</h3><p>COCO、COCO-WholeBody、实际业务数据；同时报告 AP、FPS、延迟、Params、FLOPs、ONNX/TensorRT/TFLite 速度。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>MoveNet、BlazePose、MediaPipe、RTMPose、YOLO-Pose、轻量 HRNet/MobileNet</span></div>
+  <div><b>优化技术</b><span>蒸馏、量化、剪枝、低分辨率输入、模型重参数化、端侧推理</span></div>
+  <div><b>注意点</b><span>论文 FPS 和你的硬件 FPS 可能差异巨大；一定记录设备、线程和 batch</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">解决“标注贵、迁移难、域差大”</div><h1>方向 12：训练策略与弱监督/自监督</h1>
+<div class="profile four">
+  <div><h3>研究问题</h3><p>关键点标注成本高，不同场景迁移困难。目标是在少标注、弱标注或无标注视频中提升性能。</p></div>
+  <div><h3>常用数据</h3><p>COCO/MPII 监督预训练 + 目标域少量标注；视频伪标签；动物项目的少量人工标注。</p></div>
+  <div><h3>常用方法</h3><p>半监督伪标签、时序一致性、对比学习、合成数据、域自适应、知识蒸馏、主动学习。</p></div>
+  <div><h3>近年发展</h3><p>多数据集预训练、大模型蒸馏、自动标注/人机协同标注、跨域泛化成为重点。</p></div>
+  <div><h3>指标</h3><p>目标域 AP/PCK、少样本曲线、标注量-性能曲线、跨域测试性能。</p></div>
+  <div><h3>注意点</h3><p>伪标签会引入确认偏差；目标域验证集非常重要。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">近几年理解新论文绕不开的方向</div><h1>方向 13：Transformer 与通用姿态模型</h1>
+<div class="columns two">
+  <div><h3>研究问题</h3><p>利用 attention 建模全局关系、关键点之间的结构关系，以及不同数据集/任务之间的共享知识。</p></div>
+  <div><h3>常用数据集</h3><p>COCO、MPII、AIC、COCO-WholeBody、AP-10K，以及多任务混合训练数据。</p></div>
+</div>
+<div class="columns three compact">
+  <div><b>常用模型</b><span>TokenPose、TransPose、HRFormer、ViTPose/ViTPose++、Poseur、DETR-style pose</span></div>
+  <div><b>近年发展</b><span>Plain ViT 成为强 baseline；大模型预训练、知识蒸馏、统一身体/手/脸/动物任务</span></div>
+  <div><b>注意点</b><span>Transformer 强依赖预训练规模；小数据集从零训练通常不划算</span></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">不同目标，优先考虑不同模型</div><h1>模型选择速查</h1>
+<table>
+<tr><th>你的目标</th><th>优先方案</th><th>为什么</th><th>风险</th></tr>
+<tr><td>先跑通 demo</td><td>MMPose + RTMPose / HRNet</td><td>文档完整、模型多、配置清晰</td><td>需要理解配置文件</td></tr>
+<tr><td>追求高精度</td><td>ViTPose / HRNet top-down</td><td>强 baseline，COCO 表现好</td><td>依赖检测器与算力</td></tr>
+<tr><td>实时部署</td><td>RTMPose / MoveNet / MediaPipe</td><td>延迟低，工具链成熟</td><td>精度与泛化需验证</td></tr>
+<tr><td>拥挤多人</td><td>RTMO / HigherHRNet / AlphaPose</td><td>对多人关联和遮挡更友好</td><td>后处理细节复杂</td></tr>
+<tr><td>全身/数字人</td><td>DWPose / RTMPose-WholeBody / ViTPose++</td><td>身体手脸统一</td><td>小部位误差明显</td></tr>
+<tr><td>动物行为</td><td>DeepLabCut / SLEAP / AP-10K 预训练</td><td>标注-训练-推理流程成熟</td><td>物种迁移要验证</td></tr>
+</table>
+</section>
+<section class="slide "><div class="kicker">初学者最容易忽略，但最影响复现</div><h1>关键参数与实验记录</h1>
+<div class="columns three">
+  <div><h3>输入与输出</h3><p>输入分辨率、bbox 扩展比例、heatmap 分辨率、关键点数、sigma、坐标解码方式。</p></div>
+  <div><h3>训练设置</h3><p>学习率、batch size、epoch、数据增强、预训练权重、混合数据集比例、损失函数。</p></div>
+  <div><h3>推理设置</h3><p>检测器阈值、NMS 阈值、flip test、多尺度测试、tracking 关联阈值、硬件与导出格式。</p></div>
+</div>
+<div class="note">写实验日志时，把“模型权重 + 配置文件 + 数据版本 + 评估脚本版本 + 推理硬件”一起保存。</div>
+</section>
+<section class="slide "><div class="kicker">从刷榜走向可用、通用与低成本</div><h1>近几年的发展趋势</h1>
+<div class="trend-grid">
+  <div><b>1</b><h3>Top-down 仍是高精度主线</h3><p>强检测器 + 强单人模型，仍然是很多高精度系统的默认选择。</p></div>
+  <div><b>2</b><h3>实时模型更受重视</h3><p>RTMPose、YOLO-style、MediaPipe/MoveNet 类方法强调部署性能。</p></div>
+  <div><b>3</b><h3>Transformer 成为强 baseline</h3><p>ViTPose 证明简单 ViT 在姿态任务上很强，预训练越来越重要。</p></div>
+  <div><b>4</b><h3>Whole-body 和 Generalist 扩展</h3><p>一个模型覆盖身体、手、脸、动物等任务，成为统一建模趋势。</p></div>
+  <div><b>5</b><h3>数据与标注策略更重要</h3><p>少样本、半监督、主动学习、伪标签和跨域泛化逐渐成为实际问题。</p></div>
+  <div><b>6</b><h3>鲁棒性评价更细</h3><p>遮挡、拥挤、小目标、域偏移、视频稳定性不再只是补充实验。</p></div>
+</div>
+</section>
+<section class="slide "><div class="kicker">推荐 4 周建立基础能力</div><h1>初学者学习路线</h1>
+<div class="timeline weeks">
+  <div><b>第 1 周</b><span>理解 keypoint、heatmap、AP/OKS、PCK；跑通 MMPose 单图 demo。</span></div>
+  <div><b>第 2 周</b><span>读 SimpleBaseline、HRNet、OpenPose；理解 top-down 和 bottom-up 差异。</span></div>
+  <div><b>第 3 周</b><span>看 RTMPose、ViTPose；比较精度、速度、输入分辨率和部署方式。</span></div>
+  <div><b>第 4 周</b><span>选择一个小方向：全身/手/脸/动物/视频/实时部署，整理数据集和 baseline。</span></div>
+</div>
+<div class="note">最好的入门方式：先复现实验，再读综述。只读综述容易记不住模型之间的差异。</div>
+</section>
+<section class="slide "><div class="kicker">从总览到细分方向</div><h1>推荐综述文章</h1>
+<table>
+<tr><th>主题</th><th>推荐阅读</th><th>适合阶段</th></tr>
+<tr><td>2D 总览</td><td><i>2D Human Pose Estimation: A Survey</i>，系统梳理 2D 网络结构、训练改进、后处理、数据集和指标。</td><td>第一篇必读</td></tr>
+<tr><td>2D/3D 总览</td><td><i>A survey on deep learning for 2D and 3D human pose estimation</i>，可以只读 2D、多人、视频、数据集和挑战部分。</td><td>建立全局地图</td></tr>
+<tr><td>2D 近期综述</td><td><i>Two-Dimensional Human Pose Estimation with Deep Learning: A Review</i>，覆盖深度学习 2D HPE 的方法、数据集和评估。</td><td>补充近年整理</td></tr>
+<tr><td>Transformer</td><td><i>A review of transformer-based human pose estimation</i>，了解 ViT/attention 在姿态估计中的分类。</td><td>进阶阅读</td></tr>
+<tr><td>人脸关键点</td><td><i>Fast Facial Landmark Detection and Applications: A Survey</i>。</td><td>做人脸方向</td></tr>
+<tr><td>动物姿态</td><td>DeepLabCut、SLEAP、AP-10K 相关论文与文档。</td><td>做动物行为</td></tr>
+</table>
+</section>
+<section class="slide "><div class="kicker">读论文前的最小知识包</div><h1>你应该重点掌握的概念清单</h1>
+<div class="checklist">
+  <div>□ 关键点定义：COCO 17 点、WholeBody 多部位关键点、手 21 点、人脸 68/98 点</div>
+  <div>□ 表示方式：heatmap、坐标回归、SimCC/分类坐标、PAF、embedding</div>
+  <div>□ 范式：single-person、top-down、bottom-up、one-stage、video tracking</div>
+  <div>□ 指标：AP/OKS、PCK/PCKh、NME、MOTA、IDF1、FPS/Latency/FLOPs</div>
+  <div>□ 数据集：COCO、MPII、CrowdPose、OCHuman、COCO-WholeBody、PoseTrack、WFLW、AP-10K</div>
+  <div>□ 工程：MMPose 配置、预训练权重、推理后处理、模型导出和部署</div>
+</div>
+</section>
+<section class="slide "><div class="kicker">本 PPT 的主要信息来源</div><h1>参考资料</h1>
+<div class="refs">
+  <p>[1] 2D Human Pose Estimation: A Survey. arXiv:2204.07370.</p>
+  <p>[2] A survey on deep learning for 2D and 3D human pose estimation. Artificial Intelligence Review, 2025.</p>
+  <p>[3] COCO Keypoint Evaluation: OKS, AP and AR definitions.</p>
+  <p>[4] MPII Human Pose Dataset official page.</p>
+  <p>[5] OpenPose: Realtime Multi-Person 2D Pose Estimation using Part Affinity Fields.</p>
+  <p>[6] Deep High-Resolution Representation Learning for Human Pose Estimation (HRNet).</p>
+  <p>[7] ViTPose: Simple Vision Transformer Baselines for Human Pose Estimation.</p>
+  <p>[8] RTMPose: Real-Time Multi-Person Pose Estimation based on MMPose.</p>
+  <p>[9] COCO-WholeBody, PoseTrack, CrowdPose, OCHuman, AP-10K, DeepLabCut, SLEAP docs/papers.</p>
+</div>
+</section>
+<section class="slide title"><div class="kicker">不做 3D，也有很多可研究方向</div><h1>一句话总结</h1>
+<div class="closing">
+  <p>2D 姿态估计不是一个单一任务，而是一组围绕“关键点定位”的问题族。</p>
+  <h2>入门先学人体 2D；进阶再选全身、手、人脸、动物、视频、实时部署或鲁棒性。</h2>
+  <p class="muted">选方向时，优先问三件事：数据是否容易获得？指标是否清楚？baseline 是否能复现？</p>
+</div>
+</section></main>
+<div class="controls"><button id="prev">上一页</button><button id="next">下一页</button></div>
+<div class="hint">← → 翻页 · 浏览器打印可导出 PDF</div>
+<div class="slide-number"></div>
+<script>
+let current=0;const slides=[...document.querySelectorAll('.slide')];const total=slides.length;const num=document.querySelector('.slide-number');const bar=document.querySelector('.progress');function show(i){current=Math.max(0,Math.min(total-1,i));slides.forEach((s,j)=>s.classList.toggle('active',j===current));num.textContent=`${current+1} / ${total}`;bar.style.width=`${(current+1)/total*100}%`;location.hash=`${current+1}`}function next(){show(current+1)}function prev(){show(current-1)}document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()} if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()} if(e.key==='Home')show(0); if(e.key==='End')show(total-1)});document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;const start=parseInt(location.hash.replace('#',''))-1;if(!Number.isNaN(start))show(start);else show(0);
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body></html>
