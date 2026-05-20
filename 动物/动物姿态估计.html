@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>动物姿态估计：论文综述式精读课件</title>
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --slide:#fbfaf6;
+    --ink:#263238;
+    --muted:#60707b;
+    --blue:#245b93;
+    --blue2:#dbe8f5;
+    --blue3:#eef5fb;
+    --line:#cfd8dc;
+    --card:#ffffff;
+    --warn:#8a5a1f;
+    --green:#547b62;
+    --red:#9b4d4d;
+    --shadow:0 18px 45px rgba(39,54,66,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;}
+  body{overflow:hidden;}
+  .deck{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:26px 26px 52px;}
+  .slide{position:absolute;width:min(92vw,1280px);aspect-ratio:16/9;max-height:calc(100vh - 98px);background:var(--slide);border:1px solid rgba(80,92,101,.18);box-shadow:var(--shadow);border-radius:18px;padding:54px 68px 52px;overflow:hidden;opacity:0;transform:translateX(38px) scale(.985);transition:opacity .28s ease,transform .28s ease;}
+  .slide.active{opacity:1;transform:translateX(0) scale(1);z-index:3;}
+  .slide.prev{transform:translateX(-38px) scale(.985);}
+  .slide::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:linear-gradient(90deg,var(--blue),#6e9ac3 55%,rgba(36,91,147,.08));}
+  h1,h2,h3{margin:0;color:var(--blue);letter-spacing:.02em;}
+  h1{font-size:54px;line-height:1.12;font-weight:760;}
+  h2{font-size:36px;line-height:1.18;font-weight:740;margin-bottom:24px;}
+  h3{font-size:22px;line-height:1.25;margin-bottom:10px;font-weight:730;}
+  p{font-size:21px;line-height:1.55;margin:0 0 12px;}
+  .small{font-size:16px;line-height:1.5;color:var(--muted);}
+  .tiny{font-size:13px;line-height:1.38;color:var(--muted);}
+  .kicker{font-size:18px;color:var(--muted);font-weight:620;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;}
+  .subtitle{font-size:25px;color:#37474f;line-height:1.5;margin-top:18px;max-width:980px;}
+  .section-tag{position:absolute;right:48px;top:25px;font-size:13px;color:#6e7f8b;letter-spacing:.08em;border-left:3px solid var(--blue);padding-left:10px;}
+  .source-note{position:absolute;left:68px;bottom:30px;font-size:13px;color:#74828d;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;}
+  .two.wide-left{grid-template-columns:1.18fr .82fr;}
+  .two.wide-right{grid-template-columns:.85fr 1.15fr;}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .card{background:var(--card);border:1px solid rgba(75,90,100,.16);border-radius:16px;padding:22px 24px;box-shadow:0 8px 24px rgba(50,60,70,.06);}
+  .card.blue{background:var(--blue3);border-color:#c7d9ea;}
+  .card.warn{background:#fcf5e9;border-color:#ead5b4;}
+  .card.green{background:#eff7f1;border-color:#cbdccb;}
+  .metric{font-size:38px;font-weight:780;color:var(--blue);line-height:1;margin-bottom:8px;}
+  ul{margin:0;padding-left:22px;}
+  li{font-size:20px;line-height:1.46;margin:8px 0;}
+  li::marker{color:var(--blue);}
+  .tight li{font-size:18px;margin:6px 0;line-height:1.38;}
+  .lead{font-size:25px;line-height:1.48;color:#33424b;}
+  .quote{border-left:5px solid var(--blue);padding:10px 0 10px 22px;background:linear-gradient(90deg,rgba(36,91,147,.08),transparent);font-size:23px;line-height:1.55;color:#344955;}
+  .pill{display:inline-block;padding:5px 10px;border-radius:999px;background:var(--blue2);color:var(--blue);font-size:14px;font-weight:700;margin:0 6px 6px 0;}
+  table{width:100%;border-collapse:collapse;font-size:17px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid rgba(80,92,101,.16);}
+  th{background:#e6eef7;color:var(--blue);text-align:left;font-weight:750;padding:12px 13px;border-bottom:1px solid #cfdde9;}
+  td{padding:11px 13px;border-bottom:1px solid #edf1f3;vertical-align:top;line-height:1.38;}
+  tr:last-child td{border-bottom:none;}
+  .svgbox{background:#fff;border:1px solid rgba(80,92,101,.16);border-radius:18px;padding:14px;box-shadow:0 8px 22px rgba(50,60,70,.06);}
+  svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;fill:#263238;}
+  .center{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;}
+  .chapter{background:linear-gradient(135deg,#fbfaf6 0%,#eef5fb 100%);}
+  .chapter h1{font-size:48px;}
+  .large-num{font-size:86px;color:rgba(36,91,147,.18);font-weight:800;line-height:1;}
+  .callout{background:#eef5fb;border-left:5px solid var(--blue);padding:16px 20px;border-radius:12px;font-size:20px;line-height:1.55;}
+  .warnline{color:var(--warn);font-weight:700;}
+  .gridnote{font-size:15px;color:var(--muted);line-height:1.45;margin-top:8px;}
+  .timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:18px;position:relative;}
+  .timeline::before{content:"";position:absolute;left:5%;right:5%;top:38px;height:3px;background:#cbd7e2;}
+  .titem{position:relative;text-align:center;padding-top:0;}
+  .dot{width:18px;height:18px;border-radius:50%;background:var(--blue);margin:30px auto 14px;position:relative;z-index:2;box-shadow:0 0 0 7px #eaf2fa;}
+  .year{font-weight:800;color:var(--blue);font-size:19px;}
+  .ttext{font-size:15px;line-height:1.35;color:#455a64;margin:5px 8px 0;}
+  .controls{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:20;background:rgba(251,250,246,.86);backdrop-filter:blur(8px);border:1px solid rgba(80,92,101,.18);border-radius:999px;padding:8px 12px;box-shadow:0 8px 20px rgba(50,60,70,.12);}
+  button{border:0;border-radius:999px;background:#e7edf2;color:#23465f;font-weight:750;padding:9px 15px;cursor:pointer;font-size:14px;}
+  button:hover{background:#d8e6f1;}
+  .counter{font-size:14px;color:#51636f;min-width:74px;text-align:center;font-weight:650;}
+  .progress-wrap{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(36,91,147,.12);z-index:21;}
+  .progress{height:100%;width:0;background:var(--blue);transition:width .25s ease;}
+  .fragment{opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;}
+  .slide.active .fragment.show{opacity:1;transform:none;}
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#f4f7f9;border:1px solid #d7e0e6;border-radius:8px;padding:2px 6px;font-size:.92em;}
+  .eq{font-family:"Times New Roman","Cambria Math",Georgia,serif;font-size:25px;color:#314650;background:#fff;border:1px solid #dce4e9;border-radius:13px;padding:16px 18px;text-align:center;margin:10px 0;line-height:1.35;white-space:normal;}
+  .eq sub{font-size:.62em;vertical-align:-.28em;}
+  .eq sup{font-size:.62em;vertical-align:.55em;}
+  .eq .arrow{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;color:var(--blue);font-weight:700;margin:0 14px;}
+  .eq .frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.12;}
+  .eq .frac .top{border-bottom:1.6px solid #314650;padding:0 8px 4px;}
+  .eq .frac .bottom{padding-top:4px;}
+  .eq .overarrow{display:inline-grid;grid-template-rows:auto auto;align-items:center;justify-items:center;vertical-align:middle;margin:0 12px;min-width:132px;}
+  .eq .overarrow .label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",Arial,sans-serif;font-size:13px;color:#60707b;line-height:1;margin-bottom:2px;}
+  .eq .overarrow .line{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--blue);font-weight:800;font-size:28px;line-height:.9;}
+  .eq .var{font-style:italic;}
+  .eq svg.formula-svg{display:block;width:100%;height:auto;margin:0 auto;}
+  .eq svg.formula-svg text{font-family:'Times New Roman','Cambria Math',Georgia,serif;fill:#314650;}
+  .eq svg.formula-svg .roman{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif;}
+  @media (max-width:900px){.slide{padding:34px 38px 44px}.section-tag{right:32px}h1{font-size:40px}h2{font-size:28px}p,.lead{font-size:18px}li{font-size:17px}.two,.three,.four{grid-template-columns:1fr;gap:14px}.slide{overflow:auto}.controls{bottom:10px}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active" data-section="封面">
+  <div class="section-tag">Animal Pose Estimation</div>
+  <div style="margin-top:58px;max-width:960px;">
+    <div class="kicker">论文/综述式精读讲解</div>
+    <h1>动物姿态估计：从关键点检测到行为量化</h1>
+    <p class="subtitle">以无标记姿态估计（markerless pose estimation）为主线，系统梳理问题定义、方法结构、实验设计、工具生态、局限与未来方向。</p>
+    <div style="margin-top:34px;">
+      <span class="pill">DeepLabCut</span><span class="pill">SLEAP</span><span class="pill">多动物追踪</span><span class="pill">3D 姿态</span><span class="pill">行为分析</span>
+    </div>
+  </div>
+  <div class="source-note">材料状态：当前未提供单篇论文全文；本课件按“领域综述”方式组织，并在末尾列出公开来源。</div>
+</section>
+
+<section class="slide" data-section="边界">
+  <div class="section-tag">阅读边界</div>
+  <h2>材料边界与可靠性说明</h2>
+  <div class="two wide-left">
+    <div class="card warn">
+      <h3>当前材料状态</h3>
+      <ul>
+        <li>未收到具体论文、综述、报告或文章全文。</li>
+        <li>无法引用原文页码、原文图表编号或作者在特定小节中的完整论证。</li>
+        <li>因此，本稿不冒充“某一篇文章”的精读，而是做成动物姿态估计领域的课堂综述。</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>讲解依据</h3>
+      <ul>
+        <li>核心论文：DeepLabCut、LEAP、DeepPoseKit、SLEAP、Anipose 等。</li>
+        <li>核心问题：如何从动物视频中估计身体关键点，并进一步转化为行为变量。</li>
+        <li>涉及评价处均以“领域共识 / 文献结论 / 基于文献的推断”区分。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="callout" style="margin-top:24px;">若后续提供具体论文，本课件可改写为逐图、逐表、逐实验结果的精读版；当前版本适合建立研究动物姿态估计所需的整体知识框架。</p>
+</section>
+
+<section class="slide chapter" data-section="章节">
+  <div class="center">
+    <div>
+      <div class="large-num">01</div>
+      <h1>研究背景：为什么动物姿态估计重要</h1>
+      <p class="subtitle" style="margin-left:auto;margin-right:auto;">行为科学、神经科学、动物福利与精准畜牧都需要把“视频里的动作”转化为可分析的定量数据。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="背景">
+  <div class="section-tag">背景与问题意识</div>
+  <h2>传统动物行为研究的瓶颈</h2>
+  <div class="three">
+    <div class="card">
+      <div class="metric">1</div>
+      <h3>人工观察成本高</h3>
+      <p>人工评分可解释性强，但耗时、主观，难以覆盖长时间视频和细粒度动作。</p>
+    </div>
+    <div class="card">
+      <div class="metric">2</div>
+      <h3>传统标记有侵入性</h3>
+      <p>贴反光点或传感器会改变动物自然行为，且关键点数量与位置需预先设定。</p>
+    </div>
+    <div class="card">
+      <div class="metric">3</div>
+      <h3>粗粒度指标不够</h3>
+      <p>只统计距离、速度或区域停留时间，难以解释步态、社交、疼痛、精细运动等行为结构。</p>
+    </div>
+  </div>
+  <p class="quote" style="margin-top:28px;">动物姿态估计的目标不是“识别一只动物在哪里”，而是建立从视频到身体结构、再到行为机制的定量桥梁。</p>
+  <div class="source-note">依据：DeepLabCut 2018 对无标记与少量标注训练的动机；SLEAP 2022 对自然社交行为量化的动机。</div>
+</section>
+
+<section class="slide" data-section="核心问题">
+  <div class="section-tag">核心问题</div>
+  <h2>作者们真正想解决的问题</h2>
+  <div class="two wide-right">
+    <div>
+      <p class="lead">动物姿态估计把视频中的动物表示为一组有语义的身体关键点。</p>
+      <div class="eq" aria-label="I_t maps to a set of keypoint coordinates and confidence scores">
+        <svg class="formula-svg" viewBox="0 0 760 76" role="img">
+          <text x="48" y="47" font-size="34" font-style="italic">I</text>
+          <text x="67" y="56" font-size="21">t</text>
+          <text x="112" y="47" font-size="34" class="roman" fill="#245b93">→</text>
+          <text x="166" y="47" font-size="34">{(</text>
+          <text x="202" y="47" font-size="34" font-style="italic">x</text><text x="223" y="56" font-size="20">k,t</text>
+          <text x="264" y="47" font-size="34">,</text>
+          <text x="295" y="47" font-size="34" font-style="italic">y</text><text x="314" y="56" font-size="20">k,t</text>
+          <text x="356" y="47" font-size="34">,</text>
+          <text x="388" y="47" font-size="34" font-style="italic">c</text><text x="407" y="56" font-size="20">k,t</text>
+          <text x="448" y="47" font-size="34">)}</text>
+          <text x="494" y="58" font-size="19">k=1</text>
+          <text x="548" y="27" font-size="19">K</text>
+        </svg>
+      </div>
+      <p class="small">其中 <span class="mono">I_t</span> 是第 t 帧图像，<span class="mono">k</span> 是关键点，<span class="mono">c</span> 是置信度。3D 场景中还会估计 <span class="mono">z</span> 坐标。</p>
+    </div>
+    <div class="svgbox">
+      <svg viewBox="0 0 520 350" width="100%" height="100%" aria-label="动物姿态估计示意图">
+        <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker></defs>
+        <rect x="30" y="40" width="150" height="230" rx="18" fill="#eef5fb" stroke="#9ebad4"/>
+        <text x="105" y="78" text-anchor="middle" font-size="18" fill="#245b93" font-weight="700">视频帧</text>
+        <ellipse cx="105" cy="165" rx="50" ry="32" fill="#d9c4aa" stroke="#8b7763"/>
+        <circle cx="158" cy="154" r="18" fill="#d9c4aa" stroke="#8b7763"/>
+        <line x1="75" y1="187" x2="55" y2="228" stroke="#8b7763" stroke-width="8" stroke-linecap="round"/>
+        <line x1="110" y1="190" x2="125" y2="235" stroke="#8b7763" stroke-width="8" stroke-linecap="round"/>
+        <line x1="70" y1="143" x2="45" y2="118" stroke="#8b7763" stroke-width="7" stroke-linecap="round"/>
+        <line x1="124" y1="139" x2="145" y2="105" stroke="#8b7763" stroke-width="7" stroke-linecap="round"/>
+        <line x1="60" y1="155" x2="28" y2="135" stroke="#8b7763" stroke-width="5" stroke-linecap="round"/>
+        <line x1="180" y1="155" x2="260" y2="155" stroke="#245b93" stroke-width="3" marker-end="url(#arr)"/>
+        <rect x="285" y="40" width="200" height="230" rx="18" fill="#fff" stroke="#cfd8dc"/>
+        <text x="385" y="78" text-anchor="middle" font-size="18" fill="#245b93" font-weight="700">关键点骨架</text>
+        <g stroke="#245b93" stroke-width="4" stroke-linecap="round" fill="none">
+          <path d="M355 150 L405 142 L430 158"/>
+          <path d="M380 154 L350 205"/>
+          <path d="M392 155 L410 210"/>
+          <path d="M365 140 L335 112"/>
+          <path d="M400 135 L418 103"/>
+          <path d="M355 150 L318 132"/>
+        </g>
+        <g fill="#245b93">
+          <circle cx="355" cy="150" r="7"/><circle cx="405" cy="142" r="7"/><circle cx="430" cy="158" r="7"/>
+          <circle cx="350" cy="205" r="7"/><circle cx="410" cy="210" r="7"/><circle cx="335" cy="112" r="7"/>
+          <circle cx="418" cy="103" r="7"/><circle cx="318" cy="132" r="7"/>
+        </g>
+        <text x="385" y="305" text-anchor="middle" font-size="16" fill="#60707b">鼻尖 / 耳 / 躯干 / 四肢 / 尾部</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="定义">
+  <div class="section-tag">关键概念</div>
+  <h2>关键术语：先把问题拆清楚</h2>
+  <div class="two">
+    <div class="card blue">
+      <h3>Pose Estimation｜姿态估计</h3>
+      <p>估计身体部位的空间位置。动物研究中通常是用户自定义关键点，如鼻尖、耳朵、爪、尾根、翅尖。</p>
+    </div>
+    <div class="card">
+      <h3>Markerless｜无标记</h3>
+      <p>不依赖贴附传感器或反光标记，而是直接从普通视频图像中估计姿态。</p>
+    </div>
+    <div class="card">
+      <h3>Tracking｜追踪</h3>
+      <p>跨帧连接同一身体点或同一动物身份，解决遮挡、交互、身份交换问题。</p>
+    </div>
+    <div class="card blue">
+      <h3>Behavior Quantification｜行为量化</h3>
+      <p>把关键点轨迹转换为速度、角度、步态周期、社交距离、姿势状态或动作片段。</p>
+    </div>
+  </div>
+  <p class="callout" style="margin-top:22px;">直觉：姿态估计解决“身体在哪里”；追踪解决“同一个身体点在时间上怎么连续”；行为分析解决“这些轨迹意味着什么”。</p>
+</section>
+
+<section class="slide" data-section="领域脉络">
+  <div class="section-tag">领域脉络</div>
+  <h2>代表性路线的演进</h2>
+  <div class="timeline">
+    <div class="titem"><div class="year">早期</div><div class="dot"></div><div class="ttext">阈值分割、质心、轨迹追踪；适合简单场景</div></div>
+    <div class="titem"><div class="year">2018</div><div class="dot"></div><div class="ttext">DeepLabCut：迁移学习 + 少量标注，无标记关键点估计</div></div>
+    <div class="titem"><div class="year">2019</div><div class="dot"></div><div class="ttext">LEAP、DeepPoseKit：易用化与快速训练</div></div>
+    <div class="titem"><div class="year">2021</div><div class="dot"></div><div class="ttext">Anipose 等：多视角 3D 姿态重建</div></div>
+    <div class="titem"><div class="year">2022</div><div class="dot"></div><div class="ttext">SLEAP：多动物姿态、身份追踪、GUI 工作流</div></div>
+    <div class="titem"><div class="year">近年</div><div class="dot"></div><div class="ttext">基础模型、跨物种泛化、自动行为分割与多模态融合</div></div>
+  </div>
+  <div class="source-note">依据：Mathis et al., 2018；Pereira et al., 2019/2022；Graving et al., 2019；Karashchuk et al., 2021。</div>
+</section>
+
+<section class="slide chapter" data-section="章节">
+  <div class="center">
+    <div>
+      <div class="large-num">02</div>
+      <h1>方法框架：从视频到关键点</h1>
+      <p class="subtitle" style="margin-left:auto;margin-right:auto;">多数方法的核心都是“标注少量帧 → 训练神经网络 → 预测热图或坐标 → 后处理与追踪”。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="流程">
+  <div class="section-tag">方法总览</div>
+  <h2>标准工作流：一个完整研究项目怎样运行</h2>
+  <div class="svgbox">
+    <svg viewBox="0 0 1050 430" width="100%" height="100%" aria-label="动物姿态估计工作流">
+      <defs><marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker></defs>
+      <g font-size="18" font-weight="700">
+        <rect x="35" y="95" width="135" height="90" rx="16" fill="#eef5fb" stroke="#b8cde0"/>
+        <text x="102" y="130" text-anchor="middle" fill="#245b93">采集视频</text><text x="102" y="158" text-anchor="middle" font-size="14" font-weight="500" fill="#60707b">相机/光照/视角</text>
+        <line x1="170" y1="140" x2="220" y2="140" stroke="#245b93" stroke-width="3" marker-end="url(#a2)"/>
+        <rect x="225" y="95" width="135" height="90" rx="16" fill="#fff" stroke="#cfd8dc"/>
+        <text x="292" y="130" text-anchor="middle" fill="#245b93">抽帧标注</text><text x="292" y="158" text-anchor="middle" font-size="14" font-weight="500" fill="#60707b">关键点定义</text>
+        <line x1="360" y1="140" x2="410" y2="140" stroke="#245b93" stroke-width="3" marker-end="url(#a2)"/>
+        <rect x="415" y="95" width="135" height="90" rx="16" fill="#eef5fb" stroke="#b8cde0"/>
+        <text x="482" y="130" text-anchor="middle" fill="#245b93">训练模型</text><text x="482" y="158" text-anchor="middle" font-size="14" font-weight="500" fill="#60707b">热图/坐标</text>
+        <line x1="550" y1="140" x2="600" y2="140" stroke="#245b93" stroke-width="3" marker-end="url(#a2)"/>
+        <rect x="605" y="95" width="135" height="90" rx="16" fill="#fff" stroke="#cfd8dc"/>
+        <text x="672" y="130" text-anchor="middle" fill="#245b93">批量推理</text><text x="672" y="158" text-anchor="middle" font-size="14" font-weight="500" fill="#60707b">所有视频帧</text>
+        <line x1="740" y1="140" x2="790" y2="140" stroke="#245b93" stroke-width="3" marker-end="url(#a2)"/>
+        <rect x="795" y="95" width="135" height="90" rx="16" fill="#eef5fb" stroke="#b8cde0"/>
+        <text x="862" y="130" text-anchor="middle" fill="#245b93">质控修正</text><text x="862" y="158" text-anchor="middle" font-size="14" font-weight="500" fill="#60707b">低置信/异常</text>
+      </g>
+      <path d="M862 185 C862 270, 102 270, 102 185" stroke="#88a8c5" stroke-width="3" stroke-dasharray="8 6" fill="none" marker-end="url(#a2)"/>
+      <text x="482" y="260" text-anchor="middle" font-size="16" fill="#60707b">主动学习式迭代：挑选困难帧 → 补标注 → 重训</text>
+      <rect x="335" y="315" width="380" height="65" rx="14" fill="#f6faf4" stroke="#cbdccb"/>
+      <text x="525" y="342" text-anchor="middle" font-size="18" fill="#547b62" font-weight="700">下游行为分析</text>
+      <text x="525" y="367" text-anchor="middle" font-size="14" fill="#60707b">速度、角度、步态、社交距离、动作序列、疾病表型</text>
+      <line x1="862" y1="185" x2="620" y2="315" stroke="#547b62" stroke-width="3" marker-end="url(#a2)"/>
+    </svg>
+  </div>
+  <p class="gridnote">关键思想：模型不是一次性完成的。真实研究中，最重要的环节往往是数据采集标准化、困难帧补标注和后处理质控。</p>
+</section>
+
+<section class="slide" data-section="模型结构">
+  <div class="section-tag">模型结构</div>
+  <h2>主流神经网络如何输出关键点</h2>
+  <div class="two wide-left">
+    <div>
+      <h3>从直觉到细节</h3>
+      <ul>
+        <li><b>直觉：</b>模型学习“某个关键点在图像中最可能出现的位置”。</li>
+        <li><b>结构：</b>卷积神经网络或视觉骨干提取图像特征，再输出每个关键点的概率热图。</li>
+        <li><b>细节：</b>热图峰值位置对应预测坐标；训练时用人工标注点生成高斯热图作为监督信号。</li>
+        <li><b>意义：</b>热图比直接回归坐标更容易表达局部不确定性，也便于处理遮挡和模糊。</li>
+      </ul>
+      <div class="eq" aria-label="Gaussian heatmap formula">
+        <svg class="formula-svg" viewBox="0 0 840 102" role="img">
+          <text x="54" y="59" font-size="34" font-style="italic">H</text><text x="78" y="69" font-size="20">k</text>
+          <text x="106" y="59" font-size="34">(</text><text x="125" y="59" font-size="34" font-style="italic">x</text><text x="148" y="59" font-size="34">,</text><text x="170" y="59" font-size="34" font-style="italic">y</text><text x="191" y="59" font-size="34">)</text>
+          <text x="230" y="59" font-size="34">=</text>
+          <text x="280" y="59" font-size="34">exp</text><text x="338" y="59" font-size="34">(−</text>
+          <text x="395" y="42" font-size="28">(</text><text x="413" y="42" font-size="28" font-style="italic">x</text><text x="431" y="42" font-size="28">−</text><text x="454" y="42" font-size="28" font-style="italic">x</text><text x="472" y="50" font-size="17">k</text><text x="489" y="42" font-size="28">)</text><text x="506" y="29" font-size="17">2</text>
+          <text x="528" y="42" font-size="28">+</text>
+          <text x="555" y="42" font-size="28">(</text><text x="573" y="42" font-size="28" font-style="italic">y</text><text x="590" y="42" font-size="28">−</text><text x="613" y="42" font-size="28" font-style="italic">y</text><text x="630" y="50" font-size="17">k</text><text x="647" y="42" font-size="28">)</text><text x="664" y="29" font-size="17">2</text>
+          <line x1="386" y1="52" x2="690" y2="52" stroke="#314650" stroke-width="2"/>
+          <text x="515" y="84" font-size="28">2</text><text x="539" y="84" font-size="28">σ</text><text x="562" y="71" font-size="17">2</text>
+          <text x="710" y="59" font-size="34">)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="svgbox">
+      <svg viewBox="0 0 500 385" width="100%" height="100%">
+        <defs><marker id="arr3" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker><radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#245b93"/><stop offset=".45" stop-color="#82acd0"/><stop offset="1" stop-color="#eef5fb"/></radialGradient></defs>
+        <rect x="30" y="50" width="115" height="105" rx="14" fill="#eef5fb" stroke="#b8cde0"/>
+        <text x="87" y="95" text-anchor="middle" font-size="16" font-weight="700" fill="#245b93">输入帧</text>
+        <line x1="145" y1="103" x2="195" y2="103" stroke="#245b93" stroke-width="3" marker-end="url(#arr3)"/>
+        <rect x="205" y="35" width="110" height="135" rx="14" fill="#fff" stroke="#cfd8dc"/>
+        <text x="260" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#245b93">特征骨干</text>
+        <text x="260" y="108" text-anchor="middle" font-size="13" fill="#60707b">ResNet / HRNet</text>
+        <text x="260" y="130" text-anchor="middle" font-size="13" fill="#60707b">或其他 CNN</text>
+        <line x1="315" y1="103" x2="365" y2="103" stroke="#245b93" stroke-width="3" marker-end="url(#arr3)"/>
+        <rect x="375" y="50" width="95" height="105" rx="14" fill="#eef5fb" stroke="#b8cde0"/>
+        <circle cx="422" cy="102" r="36" fill="url(#hot)" opacity=".95"/>
+        <text x="422" y="180" text-anchor="middle" font-size="14" fill="#60707b">关键点热图</text>
+        <line x1="422" y1="198" x2="422" y2="248" stroke="#245b93" stroke-width="3" marker-end="url(#arr3)"/>
+        <rect x="318" y="260" width="210" height="80" rx="14" fill="#fff" stroke="#cfd8dc"/>
+        <text x="423" y="294" text-anchor="middle" font-size="16" font-weight="700" fill="#245b93">峰值解码</text>
+        <text x="423" y="320" text-anchor="middle" font-size="13" fill="#60707b">坐标 + 置信度</text>
+        <rect x="34" y="245" width="180" height="98" rx="14" fill="#fcf5e9" stroke="#ead5b4"/>
+        <text x="124" y="278" text-anchor="middle" font-size="15" fill="#8a5a1f" font-weight="700">训练监督</text>
+        <text x="124" y="305" text-anchor="middle" font-size="13" fill="#60707b">人工标注点 → 高斯热图</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="路线对比">
+  <div class="section-tag">单动物与多动物</div>
+  <h2>三类核心技术路线</h2>
+  <table>
+    <thead><tr><th>路线</th><th>基本思路</th><th>优点</th><th>难点</th><th>典型场景</th></tr></thead>
+    <tbody>
+      <tr><td><b>单动物关键点估计</b></td><td>一帧中只有一个目标，直接预测各关键点</td><td>标注少、训练快、解释清楚</td><td>无法自然处理社交交互与身份交换</td><td>单鼠行为箱、鱼类游动、昆虫运动</td></tr>
+      <tr><td><b>Top-down 多动物</b></td><td>先检测每个动物，再分别估计关键点</td><td>结构直观，适合目标边界清晰</td><td>检测错误会传递；密集遮挡时困难</td><td>畜牧、笼舍、动物群体监测</td></tr>
+      <tr><td><b>Bottom-up 多动物</b></td><td>先预测所有关键点，再把点组装成个体</td><td>对动物数量变化更灵活</td><td>点的归属与身份追踪复杂</td><td>果蝇、蜜蜂、社交小鼠等多动物实验</td></tr>
+    </tbody>
+  </table>
+  <p class="callout" style="margin-top:20px;">多动物问题的核心不是“多预测几个点”，而是要同时解决关键点归属、遮挡、个体身份和跨帧连接。</p>
+</section>
+
+<section class="slide" data-section="多动物追踪">
+  <div class="section-tag">多动物追踪</div>
+  <h2>多动物姿态估计为什么更难</h2>
+  <div class="two wide-right">
+    <div class="svgbox">
+      <svg viewBox="0 0 510 380" width="100%" height="100%">
+        <defs><marker id="arr4" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker></defs>
+        <rect x="25" y="35" width="460" height="290" rx="18" fill="#fff" stroke="#cfd8dc"/>
+        <text x="255" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#245b93">社交交互中的三种错误</text>
+        <g transform="translate(60,110)">
+          <ellipse cx="70" cy="70" rx="55" ry="28" fill="#d7c1a5" stroke="#8b7763"/><ellipse cx="165" cy="78" rx="55" ry="28" fill="#b8c9d9" stroke="#687f95"/>
+          <circle cx="118" cy="72" r="20" fill="#d7c1a5" stroke="#8b7763"/><circle cx="118" cy="76" r="20" fill="#b8c9d9" stroke="#687f95" opacity=".85"/>
+          <text x="118" y="145" text-anchor="middle" font-size="14" fill="#60707b">遮挡</text>
+        </g>
+        <g transform="translate(330,114)" stroke="#245b93" stroke-width="3" fill="none">
+          <circle cx="35" cy="35" r="6" fill="#245b93"/><circle cx="95" cy="35" r="6" fill="#245b93"/><circle cx="65" cy="80" r="6" fill="#245b93"/>
+          <path d="M35 35 L65 80 L95 35"/>
+          <path d="M28 110 L110 110" stroke="#9b4d4d" stroke-dasharray="6 5"/>
+          <text x="70" y="145" text-anchor="middle" font-size="14" fill="#60707b" stroke="none">错误组装</text>
+        </g>
+        <g transform="translate(155,235)">
+          <circle cx="40" cy="30" r="12" fill="#245b93"/><circle cx="150" cy="30" r="12" fill="#9b4d4d"/>
+          <line x1="40" y1="30" x2="100" y2="30" stroke="#245b93" stroke-width="3" marker-end="url(#arr4)"/>
+          <line x1="150" y1="30" x2="90" y2="30" stroke="#9b4d4d" stroke-width="3" marker-end="url(#arr4)"/>
+          <text x="95" y="72" text-anchor="middle" font-size="14" fill="#60707b">身份交换</text>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="card blue">
+        <h3>SLEAP 的代表性贡献</h3>
+        <ul>
+          <li>把标注、训练、推理、可视化和纠错整合到图形工作流。</li>
+          <li>支持多种模型架构、个体组装方式与身份追踪方式。</li>
+          <li>在果蝇、蜜蜂、小鼠、沙鼠等多数据集上系统评估多动物追踪。</li>
+        </ul>
+      </div>
+      <p class="small" style="margin-top:14px;">来源：Pereira et al., 2022, Nature Methods, “SLEAP: A deep learning system for multi-animal pose tracking”。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="3D">
+  <div class="section-tag">3D 姿态</div>
+  <h2>从 2D 到 3D：为什么需要多视角</h2>
+  <div class="two wide-left">
+    <div>
+      <ul>
+        <li><b>2D 姿态：</b>描述关键点在图像平面的位置，适合平面运动或单视角足够解释的实验。</li>
+        <li><b>3D 姿态：</b>恢复真实空间中的身体结构，适合步态、飞行、攀爬、跳跃和复杂姿势。</li>
+        <li><b>基本路径：</b>多相机同步拍摄 → 每个视角做 2D 关键点 → 相机标定 → 三角化得到 3D 坐标。</li>
+        <li><b>关键限制：</b>相机标定、同步、遮挡、视角覆盖和误差传播都会影响最终 3D 精度。</li>
+      </ul>
+      <div class="eq" aria-label="2D views are calibrated and triangulated to obtain 3D pose">
+        <svg class="formula-svg" viewBox="0 0 860 86" role="img">
+          <text x="88" y="55" font-size="32">2D</text><text x="132" y="65" font-size="18">view1</text>
+          <text x="208" y="55" font-size="32">+</text>
+          <text x="252" y="55" font-size="32">2D</text><text x="296" y="65" font-size="18">view2</text>
+          <text x="372" y="55" font-size="32">+ ⋯</text>
+          <text x="494" y="24" font-size="16" class="roman" fill="#60707b">calibration</text>
+          <line x1="470" y1="44" x2="624" y2="44" stroke="#245b93" stroke-width="3"/>
+          <polygon points="624,44 610,36 610,52" fill="#245b93"/>
+          <text x="658" y="55" font-size="32">3D pose</text>
+        </svg>
+      </div>
+    </div>
+    <div class="svgbox">
+      <svg viewBox="0 0 520 360" width="100%" height="100%">
+        <defs><marker id="arr5" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker></defs>
+        <rect x="35" y="55" width="90" height="60" rx="12" fill="#eef5fb" stroke="#b8cde0"/><text x="80" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#245b93">相机 A</text>
+        <rect x="395" y="55" width="90" height="60" rx="12" fill="#eef5fb" stroke="#b8cde0"/><text x="440" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#245b93">相机 B</text>
+        <line x1="80" y1="115" x2="240" y2="220" stroke="#88a8c5" stroke-width="3" stroke-dasharray="8 6"/>
+        <line x1="440" y1="115" x2="280" y2="220" stroke="#88a8c5" stroke-width="3" stroke-dasharray="8 6"/>
+        <ellipse cx="260" cy="225" rx="78" ry="35" fill="#d7c1a5" stroke="#8b7763"/>
+        <circle cx="315" cy="215" r="19" fill="#d7c1a5" stroke="#8b7763"/>
+        <g stroke="#245b93" stroke-width="4" fill="none" stroke-linecap="round">
+          <path d="M230 230 L205 285"/><path d="M270 235 L290 292"/><path d="M240 205 L210 176"/><path d="M282 202 L305 170"/>
+        </g>
+        <g fill="#245b93"><circle cx="230" cy="230" r="6"/><circle cx="205" cy="285" r="6"/><circle cx="270" cy="235" r="6"/><circle cx="290" cy="292" r="6"/><circle cx="240" cy="205" r="6"/><circle cx="210" cy="176" r="6"/><circle cx="282" cy="202" r="6"/><circle cx="305" cy="170" r="6"/></g>
+        <text x="260" y="335" text-anchor="middle" font-size="15" fill="#60707b">多视角几何把二维预测转化为三维姿态</text>
+      </svg>
+    </div>
+  </div>
+  <div class="source-note">依据：Anipose 等多相机 3D 姿态估计工作。</div>
+</section>
+
+<section class="slide chapter" data-section="章节">
+  <div class="center">
+    <div>
+      <div class="large-num">03</div>
+      <h1>实验设计：怎样让姿态估计结果可信</h1>
+      <p class="subtitle" style="margin-left:auto;margin-right:auto;">高质量结果不只取决于模型，也取决于采集、标注、验证、后处理和问题定义。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="数据与标注">
+  <div class="section-tag">数据/材料</div>
+  <h2>数据与标注：决定上限的环节</h2>
+  <div class="two">
+    <div class="card blue">
+      <h3>采集阶段</h3>
+      <ul class="tight">
+        <li>固定相机、光照、背景、帧率和分辨率。</li>
+        <li>避免反光、笼具遮挡和动物与背景颜色过近。</li>
+        <li>多动物实验需预先考虑遮挡、接触和身份辨认。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>抽帧策略</h3>
+      <ul class="tight">
+        <li>不要只抽“清楚好看的帧”。</li>
+        <li>覆盖姿态多样性、不同个体、不同速度、模糊和遮挡。</li>
+        <li>困难帧往往比普通帧更能提升泛化。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>关键点定义</h3>
+      <ul class="tight">
+        <li>关键点必须有生物学意义和可重复标注性。</li>
+        <li>避免定义“视觉上不可稳定识别”的点。</li>
+        <li>骨架应服务于后续行为变量，而非越多越好。</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>标注一致性</h3>
+      <ul class="tight">
+        <li>多人标注需建立操作规范。</li>
+        <li>可用重复标注评估人工误差上限。</li>
+        <li>模型误差应与人工一致性一起解释。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="评估指标">
+  <div class="section-tag">结果与证据</div>
+  <h2>如何评价一个姿态估计模型</h2>
+  <div class="two wide-left">
+    <div>
+      <table>
+        <thead><tr><th>指标</th><th>含义</th><th>解释重点</th></tr></thead>
+        <tbody>
+          <tr><td>像素误差</td><td>预测点与人工标注点的距离</td><td>直观，但受分辨率与动物尺寸影响</td></tr>
+          <tr><td>PCK</td><td>误差小于阈值的关键点比例</td><td>需要说明阈值如何选取</td></tr>
+          <tr><td>置信度</td><td>模型对预测点的确信程度</td><td>可辅助过滤异常帧，但不能替代人工质控</td></tr>
+          <tr><td>轨迹平滑性</td><td>跨帧运动是否符合物理连续性</td><td>跳点可能来自遮挡、模糊或身份交换</td></tr>
+          <tr><td>下游有效性</td><td>行为变量是否能回答生物学问题</td><td>最终评价不能只看关键点误差</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card green">
+      <h3>证据强弱的判断</h3>
+      <ul>
+        <li>只报告训练集误差：证据弱。</li>
+        <li>独立测试集 + 不同个体/不同日期：证据更强。</li>
+        <li>跨场景泛化 + 人工一致性对照：更能支持方法可靠。</li>
+        <li>姿态误差与行为结论相关联：最接近实际科研需求。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="工具生态">
+  <div class="section-tag">代表性工具</div>
+  <h2>常见工具与适用场景</h2>
+  <table>
+    <thead><tr><th>工具/论文</th><th>核心定位</th><th>适合问题</th><th>注意事项</th></tr></thead>
+    <tbody>
+      <tr><td><b>DeepLabCut</b><br><span class="tiny">Mathis et al., 2018</span></td><td>用户自定义关键点；少量标注 + 迁移学习</td><td>单动物或受控场景；多物种身体部位追踪</td><td>实际效果依赖标注多样性和场景一致性</td></tr>
+      <tr><td><b>LEAP</b><br><span class="tiny">Pereira et al., 2019</span></td><td>快速动物姿态估计</td><td>果蝇等实验室动物，强调训练/推理效率</td><td>复杂多动物交互需额外身份处理</td></tr>
+      <tr><td><b>DeepPoseKit</b><br><span class="tiny">Graving et al., 2019</span></td><td>面向动物运动学的深度学习工具包</td><td>多种动物的快速关键点检测</td><td>需根据项目生态和维护状态选择</td></tr>
+      <tr><td><b>SLEAP</b><br><span class="tiny">Pereira et al., 2022</span></td><td>多动物姿态估计与追踪系统</td><td>社交行为、多动物身份追踪、GUI 工作流</td><td>多动物遮挡和身份交换仍需质控</td></tr>
+      <tr><td><b>Anipose</b><br><span class="tiny">Karashchuk et al., 2021</span></td><td>多视角 3D 姿态重建</td><td>需要真实空间运动学的实验</td><td>对相机标定、同步和视角覆盖要求更高</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide" data-section="下游行为">
+  <div class="section-tag">结果解释</div>
+  <h2>从关键点到行为：真正的科学问题在下游</h2>
+  <div class="svgbox">
+    <svg viewBox="0 0 1080 430" width="100%" height="100%">
+      <defs><marker id="arr6" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#245b93"/></marker></defs>
+      <rect x="40" y="80" width="170" height="90" rx="16" fill="#eef5fb" stroke="#b8cde0"/>
+      <text x="125" y="118" text-anchor="middle" font-size="18" font-weight="700" fill="#245b93">关键点轨迹</text>
+      <text x="125" y="146" text-anchor="middle" font-size="14" fill="#60707b">x,y,(z),confidence</text>
+      <line x1="210" y1="125" x2="275" y2="125" stroke="#245b93" stroke-width="3" marker-end="url(#arr6)"/>
+      <rect x="285" y="55" width="210" height="140" rx="16" fill="#fff" stroke="#cfd8dc"/>
+      <text x="390" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#245b93">运动学特征</text>
+      <text x="390" y="118" text-anchor="middle" font-size="14" fill="#60707b">速度 / 加速度</text>
+      <text x="390" y="144" text-anchor="middle" font-size="14" fill="#60707b">角度 / 身体长度</text>
+      <text x="390" y="170" text-anchor="middle" font-size="14" fill="#60707b">步态周期 / 对称性</text>
+      <line x1="495" y1="125" x2="560" y2="125" stroke="#245b93" stroke-width="3" marker-end="url(#arr6)"/>
+      <rect x="570" y="55" width="210" height="140" rx="16" fill="#eef5fb" stroke="#b8cde0"/>
+      <text x="675" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#245b93">行为片段</text>
+      <text x="675" y="118" text-anchor="middle" font-size="14" fill="#60707b">梳理 / 探索</text>
+      <text x="675" y="144" text-anchor="middle" font-size="14" fill="#60707b">攻击 / 接触</text>
+      <text x="675" y="170" text-anchor="middle" font-size="14" fill="#60707b">疼痛 / 异常步态</text>
+      <line x1="780" y1="125" x2="845" y2="125" stroke="#245b93" stroke-width="3" marker-end="url(#arr6)"/>
+      <rect x="855" y="55" width="190" height="140" rx="16" fill="#f6faf4" stroke="#cbdccb"/>
+      <text x="950" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#547b62">科学解释</text>
+      <text x="950" y="118" text-anchor="middle" font-size="14" fill="#60707b">神经机制</text>
+      <text x="950" y="144" text-anchor="middle" font-size="14" fill="#60707b">疾病表型</text>
+      <text x="950" y="170" text-anchor="middle" font-size="14" fill="#60707b">动物福利 / 管理</text>
+      <rect x="190" y="260" width="700" height="78" rx="16" fill="#fcf5e9" stroke="#ead5b4"/>
+      <text x="540" y="292" text-anchor="middle" font-size="18" font-weight="700" fill="#8a5a1f">关键提醒</text>
+      <text x="540" y="320" text-anchor="middle" font-size="15" fill="#60707b">姿态估计结果本身不是终点；它必须被转化为与实验假设相匹配的行为变量。</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide" data-section="实践方案">
+  <div class="section-tag">研究设计</div>
+  <h2>做一个动物姿态估计项目的设计清单</h2>
+  <div class="three">
+    <div class="card blue"><h3>问题定义</h3><ul class="tight"><li>研究对象是什么动物？</li><li>关心哪些行为？</li><li>哪些关键点能支撑这些行为变量？</li></ul></div>
+    <div class="card"><h3>视频采集</h3><ul class="tight"><li>相机位置与帧率是否足够？</li><li>光照和背景是否稳定？</li><li>是否需要多视角或红外？</li></ul></div>
+    <div class="card blue"><h3>标注训练</h3><ul class="tight"><li>标注帧覆盖困难情况吗？</li><li>是否有独立测试集？</li><li>是否记录标注规范？</li></ul></div>
+    <div class="card"><h3>质控后处理</h3><ul class="tight"><li>低置信度帧如何处理？</li><li>轨迹跳变如何修正？</li><li>多动物身份是否稳定？</li></ul></div>
+    <div class="card blue"><h3>行为变量</h3><ul class="tight"><li>速度、角度、距离如何计算？</li><li>是否需要行为分类模型？</li><li>变量能回答假设吗？</li></ul></div>
+    <div class="card"><h3>统计解释</h3><ul class="tight"><li>样本量与个体差异是否足够？</li><li>是否避免把模型误差当生物差异？</li><li>是否报告失败案例？</li></ul></div>
+  </div>
+</section>
+
+<section class="slide chapter" data-section="章节">
+  <div class="center">
+    <div>
+      <div class="large-num">04</div>
+      <h1>贡献、局限与未来方向</h1>
+      <p class="subtitle" style="margin-left:auto;margin-right:auto;">动物姿态估计改变了行为研究的测量方式，但仍有标准化、泛化、遮挡和解释性挑战。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="贡献">
+  <div class="section-tag">文章贡献</div>
+  <h2>领域层面的主要贡献</h2>
+  <div class="four">
+    <div class="card blue"><h3>测量方式改变</h3><p class="small">从人工行为打分转向连续、高频、可重复的轨迹数据。</p></div>
+    <div class="card"><h3>标注成本下降</h3><p class="small">迁移学习和少量标注让实验室能训练自定义动物模型。</p></div>
+    <div class="card blue"><h3>行为粒度提高</h3><p class="small">能分析微小动作、姿势变化、步态与社交接触细节。</p></div>
+    <div class="card"><h3>跨学科融合</h3><p class="small">连接计算机视觉、神经科学、行为学、畜牧与生态学。</p></div>
+  </div>
+  <p class="quote" style="margin-top:28px;">最重要的贡献不是“模型更准”，而是让原本难以量化的自然行为成为可计算、可比较、可统计的对象。</p>
+</section>
+
+<section class="slide" data-section="局限">
+  <div class="section-tag">局限与批判</div>
+  <h2>需要批判性看待的局限</h2>
+  <div class="two wide-left">
+    <div>
+      <table>
+        <thead><tr><th>局限</th><th>具体表现</th><th>后果</th></tr></thead>
+        <tbody>
+          <tr><td>场景泛化弱</td><td>换相机、背景、品系、年龄或光照后性能下降</td><td>模型可能只学到实验室特定条件</td></tr>
+          <tr><td>遮挡与模糊</td><td>关键点不可见或动物快速运动</td><td>轨迹跳变、置信度下降、身份交换</td></tr>
+          <tr><td>标注主观性</td><td>同一关键点的语义边界不清</td><td>模型上限受人工一致性限制</td></tr>
+          <tr><td>从姿态到行为存在解释鸿沟</td><td>关键点准确不等于行为结论可靠</td><td>需要生物学假设和统计验证</td></tr>
+          <tr><td>工具可用性差异</td><td>安装、GPU、版本、数据格式、批处理流程复杂</td><td>影响实验室可复现性和推广</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card warn">
+      <h3>批判性评价</h3>
+      <p>许多论文展示的是方法在精选数据集上的性能；真正用于科研时，失败模式往往来自采集条件、标注规范、多动物遮挡和下游统计设计。</p>
+      <p class="warnline">因此，动物姿态估计应被看作“测量系统”，而不只是“深度学习模型”。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="未来方向">
+  <div class="section-tag">启示</div>
+  <h2>未来研究方向：从工具到科学发现</h2>
+  <div class="two">
+    <div class="card blue">
+      <h3>技术方向</h3>
+      <ul>
+        <li>跨物种、跨场景、少标注甚至零样本泛化。</li>
+        <li>多动物身份保持与长期追踪。</li>
+        <li>2D/3D 姿态与深度相机、多视角系统融合。</li>
+        <li>与自监督学习、基础视觉模型、自动行为分割结合。</li>
+      </ul>
+    </div>
+    <div class="card green">
+      <h3>应用方向</h3>
+      <ul>
+        <li>神经科学：把姿态与神经活动、刺激、药物干预对齐。</li>
+        <li>疾病模型：发现步态、疼痛、焦虑和社交障碍的细粒度表型。</li>
+        <li>动物福利：长期监测异常姿势、跛行、应激与群体互动。</li>
+        <li>生态行为：在更自然环境中量化群体运动和交互。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="callout" style="margin-top:22px;">基于文献的推断：未来竞争点将从“单个数据集精度”转向“跨实验室可复现、跨场景可迁移、可解释地服务生物学问题”。</p>
+</section>
+
+<section class="slide" data-section="学习路径">
+  <div class="section-tag">后续研究</div>
+  <h2>建议的学习与研究路线</h2>
+  <div class="two wide-right">
+    <div class="card blue">
+      <h3>入门路径</h3>
+      <ol style="margin:0;padding-left:24px;">
+        <li style="font-size:20px;line-height:1.45;margin:8px 0;">读 DeepLabCut 2018：理解无标记、迁移学习、少量标注。</li>
+        <li style="font-size:20px;line-height:1.45;margin:8px 0;">做一个单动物小实验：从标注到误差评估。</li>
+        <li style="font-size:20px;line-height:1.45;margin:8px 0;">读 SLEAP 2022：理解多动物组装与身份追踪。</li>
+        <li style="font-size:20px;line-height:1.45;margin:8px 0;">学习行为变量设计：把关键点变成实验可检验的指标。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>选题切入点</h3>
+      <ul>
+        <li>小样本跨场景泛化：如何减少重新标注成本。</li>
+        <li>多动物遮挡鲁棒性：如何减少身份交换。</li>
+        <li>姿态到行为的可解释建模：如何证明轨迹变量有生物学意义。</li>
+        <li>特定物种/场景数据集：如水下、夜间、笼养、野外或大群体动物。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-section="总结">
+  <div class="section-tag">总结</div>
+  <h2>全课件核心结论</h2>
+  <div class="three">
+    <div class="card blue"><div class="metric">01</div><h3>它是测量技术</h3><p>动物姿态估计把视频转化为结构化身体轨迹，是行为科学的基础测量层。</p></div>
+    <div class="card"><div class="metric">02</div><h3>方法核心是关键点</h3><p>模型通常通过热图或坐标回归估计身体部位，再通过后处理和追踪形成轨迹。</p></div>
+    <div class="card blue"><div class="metric">03</div><h3>难点在真实实验</h3><p>遮挡、多动物身份、场景泛化、标注一致性和下游行为解释决定结果是否可信。</p></div>
+  </div>
+  <p class="quote" style="margin-top:30px;">研究动物姿态估计时，应同时具备三种视角：计算机视觉的模型视角、实验行为学的测量视角、生物学问题的解释视角。</p>
+</section>
+
+<section class="slide" data-section="参考文献">
+  <div class="section-tag">Sources</div>
+  <h2>参考来源与完整引用信息</h2>
+  <div class="card" style="height:520px;overflow:auto;">
+    <ul class="tight">
+      <li>Mathis, A. et al. (2018). <i>DeepLabCut: markerless pose estimation of user-defined body parts with deep learning.</i> Nature Neuroscience. https://www.nature.com/articles/s41593-018-0209-y</li>
+      <li>Nath, T. et al. (2019). <i>Using DeepLabCut for 3D markerless pose estimation across species and behaviors.</i> Nature Protocols.</li>
+      <li>Pereira, T. D. et al. (2019). <i>Fast animal pose estimation using deep neural networks.</i> Nature Methods.</li>
+      <li>Graving, J. M. et al. (2019). <i>DeepPoseKit, a software toolkit for fast and robust animal pose estimation using deep learning.</i> eLife.</li>
+      <li>Karashchuk, P. et al. (2021). <i>Anipose: a toolkit for robust markerless 3D pose estimation.</i> Cell Reports.</li>
+      <li>Pereira, T. D. et al. (2022). <i>SLEAP: A deep learning system for multi-animal pose tracking.</i> Nature Methods. https://www.nature.com/articles/s41592-022-01426-1</li>
+      <li>SLEAP project documentation / repository. https://sleap.ai/ and https://github.com/talmolab/sleap</li>
+      <li>Recent review context: deep learning for visual animal monitoring, including detection, tracking, pose estimation and behavior classification. ScienceDirect, 2025.</li>
+    </ul>
+    <p class="small" style="margin-top:18px;">未提供单篇文章全文，故本文未标注具体页码或原文图表编号。所有概念性讲解均按上述公开文献和工具资料组织；批判与未来方向中含有“基于文献信息的推断”。</p>
+  </div>
+</section>
+
+</div>
+
+<div class="controls" aria-label="演示控制">
+  <button id="prevBtn">上一页</button>
+  <div class="counter" id="counter">1 / 1</div>
+  <button id="nextBtn">下一页</button>
+  <button id="fullBtn" title="全屏">全屏</button>
+</div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const fullBtn = document.getElementById('fullBtn');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let index = 0;
+  let fragmentIndex = 0;
+
+  slides.forEach(slide => {
+    slide.querySelectorAll('.fragment').forEach(f => f.classList.remove('show'));
+  });
+
+  function update(){
+    slides.forEach((s,i)=>{
+      s.classList.toggle('active', i===index);
+      s.classList.toggle('prev', i<index);
+    });
+    const frags = Array.from(slides[index].querySelectorAll('.fragment'));
+    frags.forEach((f,i)=>f.classList.toggle('show', i<fragmentIndex));
+    counter.textContent = (index+1) + ' / ' + slides.length;
+    progress.style.width = ((index+1)/slides.length*100) + '%';
+    prevBtn.disabled = index===0 && fragmentIndex===0;
+    nextBtn.disabled = index===slides.length-1 && fragmentIndex>=frags.length;
+    document.title = '动物姿态估计：' + (index+1) + '/' + slides.length;
+  }
+  function next(){
+    const frags = Array.from(slides[index].querySelectorAll('.fragment'));
+    if(fragmentIndex < frags.length){ fragmentIndex++; update(); return; }
+    if(index < slides.length-1){ index++; fragmentIndex = 0; update(); }
+  }
+  function prev(){
+    if(fragmentIndex > 0){ fragmentIndex--; update(); return; }
+    if(index > 0){ index--; fragmentIndex = slides[index].querySelectorAll('.fragment').length; update(); }
+  }
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+  fullBtn.addEventListener('click', () => {
+    const el = document.documentElement;
+    if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen();
+    else if(document.exitFullscreen) document.exitFullscreen();
+  });
+  window.addEventListener('keydown', (e)=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); next(); }
+    if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
+    if(e.key==='Home'){ index=0; fragmentIndex=0; update(); }
+    if(e.key==='End'){ index=slides.length-1; fragmentIndex=slides[index].querySelectorAll('.fragment').length; update(); }
+    if(e.key.toLowerCase()==='f') fullBtn.click();
+  });
+  let startX = null;
+  window.addEventListener('pointerdown', e => { startX = e.clientX; });
+  window.addEventListener('pointerup', e => {
+    if(startX === null) return;
+    const dx = e.clientX - startX;
+    if(Math.abs(dx) > 70){ dx < 0 ? next() : prev(); }
+    startX = null;
+  });
+  update();
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

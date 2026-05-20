@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>实时姿态估计：领域综述式讲解</title>
+<style>
+  :root{
+    --bg:#f3f0e8;
+    --paper:#fbfaf6;
+    --ink:#1f2933;
+    --muted:#687482;
+    --line:#d9d3c7;
+    --blue:#2f5d88;
+    --blue2:#5f8db5;
+    --blue3:#dbe9f4;
+    --soft:#eee9de;
+    --green:#54796d;
+    --red:#a75c5c;
+    --shadow:0 18px 45px rgba(50,54,58,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;color:var(--ink);}
+  body{overflow:hidden;}
+  .deck{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:2.3vh 2.5vw 5.4vh;}
+  .slide{position:absolute;width:min(94vw, calc(94vh * 16 / 9));height:min(87vh, calc(94vw * 9 / 16));aspect-ratio:16/9;background:linear-gradient(180deg,#fbfaf6 0%,#f7f3ec 100%);border:1px solid rgba(120,115,105,.20);box-shadow:var(--shadow);border-radius:18px;padding:46px 58px 42px;opacity:0;transform:translateX(18px) scale(.985);pointer-events:none;transition:opacity .34s ease, transform .34s ease;overflow:hidden;}
+  .slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:auto;}
+  .slide::after{content:"";position:absolute;inset:auto 0 0 0;height:7px;background:linear-gradient(90deg,var(--blue),var(--blue2));opacity:.14;}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:49px;line-height:1.15;color:var(--blue);letter-spacing:.02em;font-weight:800;}
+  h2{font-size:34px;line-height:1.25;color:var(--blue);font-weight:780;letter-spacing:.01em;margin-bottom:20px;}
+  h3{font-size:22px;color:#294e70;margin-bottom:11px;font-weight:780;}
+  p,li{font-size:18px;line-height:1.62;}
+  ul{margin:0;padding-left:1.2em}
+  li{margin:.22em 0}
+  .sub{font-size:24px;color:#44505d;line-height:1.55;margin-top:20px;max-width:900px;}
+  .meta{position:absolute;left:58px;bottom:32px;color:var(--muted);font-size:14px;}
+  .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fffdf8;border-radius:999px;padding:7px 13px;color:#355d7e;font-size:15px;font-weight:700;}
+  .cover{padding:72px 70px;}
+  .cover .rule{width:120px;height:5px;background:var(--blue);border-radius:3px;margin:0 0 28px;opacity:.8;}
+  .cover-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;height:100%;}
+  .cover-visual{height:420px;border-radius:26px;background:linear-gradient(145deg,#e7edf3,#f6efe2);border:1px solid var(--line);position:relative;overflow:hidden;}
+  .cover-visual svg{width:100%;height:100%;}
+  .pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .card{background:rgba(255,255,255,.62);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 8px 22px rgba(60,55,45,.05);}
+  .card.compact{padding:16px 18px;}
+  .card .num{font-size:38px;font-weight:800;color:var(--blue);line-height:1;margin-bottom:10px;}
+  .small{font-size:15px;line-height:1.55;color:var(--muted);}
+  .source{position:absolute;right:56px;bottom:31px;font-size:12.5px;color:#78818b;max-width:720px;text-align:right;}
+  .accent{color:var(--blue);font-weight:800;}
+  .muted{color:var(--muted)}
+  .note{border-left:5px solid var(--blue);background:var(--blue3);padding:16px 18px;border-radius:12px;color:#254962;font-size:17px;line-height:1.55;}
+  .warning{border-left:5px solid var(--red);background:#f4e6e3;padding:14px 16px;border-radius:12px;color:#704242;font-size:16px;line-height:1.55;}
+  .center{display:flex;align-items:center;justify-content:center;text-align:center;}
+  .diagram{background:#fffdf8;border:1px solid var(--line);border-radius:20px;padding:18px;}
+  svg{font-family:inherit;}
+  .svgtext{fill:#23313e;font-size:17px;font-weight:700;}
+  .svgsmall{fill:#5e6b76;font-size:13px;}
+  .svgbox{fill:#f8fafb;stroke:#d0d8df;stroke-width:1.3;}
+  .svgblue{fill:#e2edf6;stroke:#7fa7c8;stroke-width:1.4;}
+  .line{stroke:#7fa7c8;stroke-width:2.5;fill:none;marker-end:url(#arrow);}
+  .table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fffdf8;}
+  .table th{background:#e6eef6;color:#2a5275;text-align:left;font-size:16px;padding:13px 14px;border-bottom:1px solid #cdd8e2;}
+  .table td{font-size:15.6px;line-height:1.5;padding:12px 14px;border-bottom:1px solid #e6e0d6;vertical-align:top;}
+  .table tr:last-child td{border-bottom:none;}
+  .chapter{background:linear-gradient(135deg,#edf3f8 0%,#fbfaf6 60%,#efe7d9 100%);}
+  .chapter h1{font-size:46px;}
+  .chapter .big{font-size:98px;color:rgba(47,93,136,.16);font-weight:900;position:absolute;right:80px;bottom:62px;}
+  .timeline{position:relative;margin-top:34px;height:330px;}
+  .timeline::before{content:"";position:absolute;left:54px;right:50px;top:160px;height:3px;background:#b8cad9;}
+  .event{position:absolute;width:178px;transform:translateX(-50%);}
+  .event .dot{width:18px;height:18px;border-radius:50%;background:var(--blue);margin:0 auto 12px;border:4px solid #e6eef6;}
+  .event .box{background:#fffdf8;border:1px solid var(--line);border-radius:15px;padding:12px 13px;box-shadow:0 8px 18px rgba(60,55,45,.05);}
+  .event h3{font-size:18px;margin-bottom:5px;}
+  .event p{font-size:13.4px;line-height:1.4;color:#5b6772;}
+  .top{top:42px}.bottom{top:154px}.bottom .dot{margin-top:0}.bottom .box{margin-top:12px}
+  .formula{background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:28px;text-align:center;color:#254962;font-family:Georgia,"Times New Roman",serif;}
+  .two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;}
+  .split{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start;}
+  .bigword{font-size:88px;line-height:.92;font-weight:900;color:rgba(47,93,136,.12);letter-spacing:-.03em;}
+  .controls{position:fixed;left:50%;bottom:13px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:10;background:rgba(251,250,246,.86);border:1px solid rgba(150,145,135,.28);backdrop-filter:blur(8px);border-radius:999px;padding:7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.08);}
+  button{border:none;background:#2f5d88;color:white;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:700;cursor:pointer;}
+  button:disabled{opacity:.42;cursor:not-allowed;}
+  .counter{font-size:14px;color:#40505e;min-width:86px;text-align:center;font-weight:700;}
+  .progress{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(90,90,90,.12);z-index:20;}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue2));transition:width .25s ease;}
+  .frag{opacity:0;transform:translateY(8px);transition:.32s ease;}
+  .slide.active .frag.show{opacity:1;transform:translateY(0);}
+  @media (max-width:900px){.slide{padding:32px 36px 38px}.source{right:36px}.meta{left:36px}h1{font-size:38px}h2{font-size:28px}p,li{font-size:16px}.grid3,.grid4{grid-template-columns:1fr 1fr}.cover-grid,.grid2,.two-col,.split{grid-template-columns:1fr}.cover-visual{display:none}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide cover active">
+  <div class="cover-grid">
+    <div>
+      <div class="rule"></div>
+      <h1>实时姿态估计<br/>Real-time Human Pose Estimation</h1>
+      <p class="sub">从关键点检测到实时系统：任务定义、主流路线、典型模型、评测指标、工程落地与研究方向</p>
+      <div class="pillrow">
+        <span class="badge">2D / 3D 姿态</span><span class="badge">单人 / 多人</span><span class="badge">速度—精度权衡</span><span class="badge">边缘部署</span>
+      </div>
+      <p class="meta">领域综述式课堂课件 · 中文讲解</p>
+    </div>
+    <div class="cover-visual">
+      <svg viewBox="0 0 520 420" aria-label="pose skeleton illustration">
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7fa7c8"/></marker></defs>
+        <rect x="34" y="38" width="452" height="344" rx="28" fill="#fffdf8" stroke="#d9d3c7"/>
+        <circle cx="270" cy="96" r="26" fill="#dbe9f4" stroke="#6a9ac0" stroke-width="3"/>
+        <path d="M270 124 L260 185 L238 255 M260 185 L306 246 M264 160 L206 185 M264 160 L332 182" stroke="#2f5d88" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#2f5d88"><circle cx="270" cy="96" r="8"/><circle cx="264" cy="160" r="8"/><circle cx="260" cy="185" r="8"/><circle cx="206" cy="185" r="8"/><circle cx="332" cy="182" r="8"/><circle cx="238" cy="255" r="8"/><circle cx="306" cy="246" r="8"/></g>
+        <path d="M116 94 H174" class="line"/><path d="M394 296 H334" class="line"/>
+        <rect x="72" y="72" width="112" height="54" rx="14" class="svgblue"/><text x="128" y="103" text-anchor="middle" class="svgtext">视频帧</text>
+        <rect x="334" y="270" width="122" height="58" rx="14" class="svgblue"/><text x="395" y="302" text-anchor="middle" class="svgtext">动作理解</text>
+        <text x="260" y="366" text-anchor="middle" class="svgsmall">关键点 + 骨架 = 机器可读的人体运动表示</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>阅读边界：本课件不是单篇论文精读版</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>当前材料状态</h3>
+      <p>未提供具体论文、综述或报告原文。因此，本课件按<strong class="accent">“实时姿态估计领域综述式导论”</strong>组织，覆盖概念、模型路线、评测和实践研究设计。</p>
+      <p class="small">若需要严格的“文章精读”，需提供论文 PDF、链接或原文文本；届时应按原文页码、图表编号和实验结果重做。</p>
+    </div>
+    <div class="card">
+      <h3>内容依据</h3>
+      <p>课件中的具体模型事实来自公开论文和官方文档；无法从单篇原文确认的地方，按“公开资料综述”处理，而不是写成某一篇文章的作者结论。</p>
+      <p class="small">本页是边界说明，避免把未提供材料中的内容误写为原文结论。</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:26px">核心学习目标：理解实时姿态估计为什么难、主流方法怎样把“图像中的人”转成关键点、如何评价速度与精度，以及如何设计一个可落地的研究或工程方案。</div>
+</section>
+
+<section class="slide chapter">
+  <h1>一、问题定义：姿态估计到底在估计什么？</h1>
+  <p class="sub">把连续图像中的人体结构，表示为可计算、可追踪、可分析的关键点与骨架。</p>
+  <div class="big">01</div>
+</section>
+
+<section class="slide">
+  <h2>人体姿态估计：从像素到关键点</h2>
+  <div class="two-col">
+    <div>
+      <p>Human Pose Estimation（人体姿态估计）通常指在图像或视频中定位人体关节、面部、手部或足部等<strong class="accent">关键点 keypoints</strong>，再按人体拓扑关系连接成骨架。</p>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card compact"><h3>2D 姿态</h3><p>输出图像坐标中的点：<br/><span class="accent">(x, y, confidence)</span></p></div>
+        <div class="card compact"><h3>3D 姿态</h3><p>输出空间坐标或相机坐标：<br/><span class="accent">(x, y, z)</span></p></div>
+        <div class="card compact"><h3>单人</h3><p>输入里通常只有一个主要人体，重点是局部精度与稳定性。</p></div>
+        <div class="card compact"><h3>多人</h3><p>需要同时解决“点在哪里”和“点属于谁”的关联问题。</p></div>
+      </div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 430 360">
+        <rect x="20" y="20" width="390" height="320" rx="18" fill="#f8fafb" stroke="#d9d3c7"/>
+        <circle cx="215" cy="70" r="22" fill="#dbe9f4" stroke="#6a9ac0" stroke-width="3"/>
+        <path d="M215 94 L215 146 L178 204 M215 146 L255 203 M215 116 L160 132 M215 116 L270 131" stroke="#2f5d88" stroke-width="8" stroke-linecap="round" fill="none"/>
+        <g fill="#2f5d88"><circle cx="215" cy="70" r="7"/><circle cx="215" cy="116" r="7"/><circle cx="215" cy="146" r="7"/><circle cx="160" cy="132" r="7"/><circle cx="270" cy="131" r="7"/><circle cx="178" cy="204" r="7"/><circle cx="255" cy="203" r="7"/></g>
+        <text x="215" y="288" text-anchor="middle" class="svgtext">姿态 = 关键点位置 + 连接拓扑</text>
+        <text x="215" y="315" text-anchor="middle" class="svgsmall">模型预测的不是“动作名称”，而是可用于动作分析的几何结构</text>
+      </svg>
+    </div>
+  </div>
+  <div class="source">来源：COCO keypoints；MediaPipe Pose Landmarker；Ultralytics Pose docs</div>
+</section>
+
+<section class="slide">
+  <h2>“实时”不是一个单纯的 FPS 数字</h2>
+  <div class="split">
+    <div class="bigword">REAL<br/>TIME</div>
+    <div>
+      <p>实时姿态估计的目标不是离线取得最高精度，而是在给定硬件、输入分辨率和应用延迟约束下，持续输出足够可靠的姿态。</p>
+      <div class="grid3" style="margin-top:23px">
+        <div class="card"><div class="num">①</div><h3>吞吐率</h3><p>每秒处理多少帧，常用 FPS 表示。</p></div>
+        <div class="card"><div class="num">②</div><h3>端到端延迟</h3><p>从摄像头采集到结果可用的总时间。</p></div>
+        <div class="card"><div class="num">③</div><h3>稳定性</h3><p>连续帧是否抖动、丢点、身份切换。</p></div>
+      </div>
+      <div class="warning" style="margin-top:22px">同一个模型在桌面 GPU、移动端 NPU、手机 CPU 上的速度含义完全不同；论文中的 FPS 必须同时看硬件、分辨率、batch size、后处理和是否包含检测器。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>一个实时姿态系统的完整链路</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 1000 370">
+      <defs><marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7fa7c8"/></marker></defs>
+      <g class="frag show">
+        <rect x="35" y="95" width="130" height="82" rx="16" class="svgbox"/><text x="100" y="128" text-anchor="middle" class="svgtext">采集</text><text x="100" y="154" text-anchor="middle" class="svgsmall">相机/视频帧</text>
+      </g>
+      <path d="M172 136 H225" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr2)"/>
+      <g class="frag show">
+        <rect x="230" y="95" width="130" height="82" rx="16" class="svgblue"/><text x="295" y="128" text-anchor="middle" class="svgtext">预处理</text><text x="295" y="154" text-anchor="middle" class="svgsmall">resize/crop</text>
+      </g>
+      <path d="M367 136 H420" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr2)"/>
+      <g class="frag show">
+        <rect x="425" y="80" width="150" height="112" rx="18" class="svgblue"/><text x="500" y="122" text-anchor="middle" class="svgtext">模型推理</text><text x="500" y="150" text-anchor="middle" class="svgsmall">检测/关键点</text></g>
+      <path d="M582 136 H635" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr2)"/>
+      <g class="frag show">
+        <rect x="640" y="95" width="145" height="82" rx="16" class="svgbox"/><text x="713" y="128" text-anchor="middle" class="svgtext">后处理</text><text x="713" y="154" text-anchor="middle" class="svgsmall">解码/NMS/关联</text></g>
+      <path d="M792 136 H845" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr2)"/>
+      <g class="frag show">
+        <rect x="850" y="95" width="120" height="82" rx="16" class="svgbox"/><text x="910" y="128" text-anchor="middle" class="svgtext">应用</text><text x="910" y="154" text-anchor="middle" class="svgsmall">反馈/控制</text></g>
+      <path d="M710 194 C675 260 560 288 500 232 C450 188 360 218 305 260" stroke="#9eb9cf" stroke-width="2.4" fill="none" stroke-dasharray="7 6"/>
+      <text x="500" y="286" text-anchor="middle" class="svgtext">视频场景下常加入 tracking / smoothing：用历史信息减少抖动、降低每帧检测成本</text>
+      <text x="500" y="324" text-anchor="middle" class="svgsmall">实时瓶颈可能出现在模型本身，也可能出现在解码、图像拷贝、后处理和渲染</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide chapter">
+  <h1>二、方法谱系：关键点、热力图、关联场与端到端检测</h1>
+  <p class="sub">理解实时姿态估计，关键是看模型如何同时解决定位、身份关联与速度约束。</p>
+  <div class="big">02</div>
+</section>
+
+<section class="slide">
+  <h2>主流范式：Top-down、Bottom-up 与 One-stage</h2>
+  <table class="table">
+    <thead><tr><th>范式</th><th>直觉</th><th>典型流程</th><th>优势</th><th>典型局限</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Top-down</strong><br/>自顶向下</td><td>先找人，再估计每个人的姿态</td><td>person detector → crop person → single-person pose model</td><td>单人局部精度高；可利用成熟检测器</td><td>多人时计算量随人数增加；检测框错误会传递</td></tr>
+      <tr><td><strong>Bottom-up</strong><br/>自底向上</td><td>先找所有关节，再把关节分配给不同人</td><td>keypoint heatmap → part association → skeleton parsing</td><td>推理时间对人数更不敏感；适合拥挤场景</td><td>关联复杂；遮挡和交叉肢体下更容易错连</td></tr>
+      <tr><td><strong>One-stage</strong><br/>单阶段</td><td>把人框和关键点作为统一检测输出</td><td>single network → boxes + keypoints</td><td>工程部署简洁，延迟低，适合实时产品化</td><td>精度、可解释性和小目标/遮挡鲁棒性需具体评估</td></tr>
+    </tbody>
+  </table>
+  <div class="source">来源：OpenPose；RTMPose；Ultralytics Pose docs</div>
+</section>
+
+<section class="slide">
+  <h2>关键输出形式：热力图、坐标回归、关联向量</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>Heatmap 热力图</h3>
+      <p>每个关键点对应一张概率图，峰值位置代表关节位置。优点是空间解释性强，常用于高精度姿态估计。</p>
+    </div>
+    <div class="card">
+      <h3>Coordinate 坐标回归</h3>
+      <p>直接预测关键点坐标，后处理更轻，常见于移动端或端到端系统，但需要处理精细定位误差。</p>
+    </div>
+    <div class="card">
+      <h3>Association 关联信息</h3>
+      <p>多人姿态中需要判断“这个肘属于哪一个肩”。OpenPose 的 PAF 用肢体方向场表达这种连接关系。</p>
+    </div>
+  </div>
+  <div class="formula" style="margin-top:28px">Pose = { keypoints } + { skeleton topology } + { confidence / association }</div>
+  <p class="small" style="margin-top:18px">理解模型输出，比只看模型名称更重要：同样是“姿态估计”，不同输出形式会导致完全不同的训练损失、后处理和速度瓶颈。</p>
+</section>
+
+<section class="slide">
+  <h2>OpenPose 的核心思想：用 PAF 解决多人关节归属</h2>
+  <div class="two-col">
+    <div>
+      <p>OpenPose 代表了经典 bottom-up 路线：网络同时预测<strong class="accent">关节置信图</strong>和<strong class="accent">Part Affinity Fields（部位亲和场，PAF）</strong>。PAF 可以理解为沿人体肢段方向分布的二维向量场，用来判断两个候选关节是否属于同一条肢体。</p>
+      <ul style="margin-top:16px">
+        <li>先检测所有人的所有候选关节；</li>
+        <li>再通过 PAF 评估候选关节之间的连接强度；</li>
+        <li>最后把局部连接拼成每个人的骨架。</li>
+      </ul>
+      <div class="note" style="margin-top:18px">意义：把“多人数量不确定”转化为“全图关键点 + 连接解析”，降低多人场景中逐人重复推理的成本。</div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 430 350">
+        <rect x="20" y="30" width="390" height="285" rx="18" fill="#fffdf8" stroke="#d9d3c7"/>
+        <text x="215" y="62" text-anchor="middle" class="svgtext">PAF：肢体方向场</text>
+        <circle cx="115" cy="115" r="14" fill="#2f5d88"/><circle cx="260" cy="175" r="14" fill="#2f5d88"/>
+        <path d="M128 120 C170 135 210 154 247 170" stroke="#5f8db5" stroke-width="18" stroke-linecap="round" opacity=".25"/>
+        <g stroke="#2f5d88" stroke-width="2.6" marker-end="url(#arrow)">
+          <path d="M145 128 L180 143"/><path d="M185 145 L220 160"/><path d="M225 162 L250 172"/>
+        </g>
+        <text x="112" y="92" text-anchor="middle" class="svgsmall">肩候选点</text><text x="262" y="207" text-anchor="middle" class="svgsmall">肘候选点</text>
+        <rect x="68" y="248" width="300" height="38" rx="10" class="svgblue"/><text x="218" y="273" text-anchor="middle" class="svgsmall">沿连线积分 PAF 得分 → 判断连接是否可信</text>
+      </svg>
+    </div>
+  </div>
+  <div class="source">来源：Cao et al., CVPR 2017 / OpenPose arXiv 2018</div>
+</section>
+
+<section class="slide">
+  <h2>HRNet 的启发：高精度来自持续保留高分辨率表示</h2>
+  <div class="two-col">
+    <div class="diagram">
+      <svg viewBox="0 0 480 350" aria-label="HRNet high-resolution representation diagram">
+        <defs><marker id="arr3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7fa7c8"/></marker></defs>
+        <text x="240" y="28" text-anchor="middle" class="svgtext">传统思路：先降采样，再恢复</text>
+
+        <rect x="34" y="56" width="102" height="54" rx="10" class="svgbox"/>
+        <text x="85" y="80" text-anchor="middle" class="svgsmall">输入特征</text>
+        <text x="85" y="97" text-anchor="middle" class="svgsmall">高分辨率</text>
+
+        <rect x="172" y="66" width="90" height="44" rx="9" class="svgbox"/>
+        <text x="217" y="85" text-anchor="middle" class="svgsmall">下采样</text>
+        <text x="217" y="102" text-anchor="middle" class="svgsmall">1/2 尺度</text>
+
+        <rect x="294" y="76" width="82" height="34" rx="8" class="svgbox"/>
+        <text x="335" y="97" text-anchor="middle" class="svgsmall">更低分辨率</text>
+
+        <rect x="398" y="60" width="56" height="50" rx="9" class="svgblue"/>
+        <text x="426" y="82" text-anchor="middle" class="svgsmall">上采样</text>
+        <text x="426" y="99" text-anchor="middle" class="svgsmall">恢复</text>
+
+        <path d="M138 83 H168" stroke="#7fa7c8" stroke-width="2.5" marker-end="url(#arr3)"/>
+        <path d="M264 88 H290" stroke="#7fa7c8" stroke-width="2.5" marker-end="url(#arr3)"/>
+        <path d="M378 93 H394" stroke="#7fa7c8" stroke-width="2.5" marker-end="url(#arr3)"/>
+
+        <text x="240" y="160" text-anchor="middle" class="svgtext">HRNet 思路：并行多分辨率 + 反复融合</text>
+
+        <rect x="48" y="196" width="92" height="38" rx="8" class="svgblue"/>
+        <text x="94" y="219" text-anchor="middle" class="svgsmall">高分辨率</text>
+
+        <rect x="170" y="196" width="92" height="38" rx="8" class="svgblue"/>
+        <text x="216" y="219" text-anchor="middle" class="svgsmall">中分辨率</text>
+
+        <rect x="292" y="196" width="92" height="38" rx="8" class="svgblue"/>
+        <text x="338" y="219" text-anchor="middle" class="svgsmall">低分辨率</text>
+
+        <rect x="170" y="250" width="92" height="30" rx="8" class="svgbox"/>
+        <text x="216" y="269" text-anchor="middle" class="svgsmall">交换信息</text>
+
+        <rect x="292" y="250" width="92" height="30" rx="8" class="svgbox"/>
+        <text x="338" y="269" text-anchor="middle" class="svgsmall">交换信息</text>
+
+        <rect x="292" y="296" width="92" height="24" rx="8" class="svgbox"/>
+        <text x="338" y="312" text-anchor="middle" class="svgsmall">继续融合</text>
+
+        <path d="M142 215 H166" stroke="#7fa7c8" stroke-width="2.5" marker-end="url(#arr3)"/>
+        <path d="M264 215 H288" stroke="#7fa7c8" stroke-width="2.5" marker-end="url(#arr3)"/>
+        <path d="M216 234 V246" stroke="#7fa7c8" stroke-width="2"/>
+        <path d="M338 234 V246" stroke="#7fa7c8" stroke-width="2"/>
+        <path d="M338 280 V294" stroke="#7fa7c8" stroke-width="2"/>
+
+        <text x="240" y="338" text-anchor="middle" class="svgsmall">关键点定位依赖空间细节，因此 HRNet 不把高分辨率只留到最后一步。</text>
+      </svg>
+    </div>
+    <div>
+      <p>高精度人体关键点定位需要细粒度空间信息。HRNet 的核心不是简单“更深”，而是<strong class="accent">在整个网络过程中保留高分辨率分支</strong>，并让高、低分辨率特征反复交换信息。</p>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card compact"><h3>直觉</h3><p>关节是小目标，过早降采样会丢失精确位置。</p></div>
+        <div class="card compact"><h3>意义</h3><p>它影响了后续高精度姿态模型的骨干网络设计。</p></div>
+      </div>
+      <div class="note" style="margin-top:20px">和传统“编码器—解码器”不同，HRNet 不是先压得很小再还原，而是在全过程里同时保留细粒度分支与语义分支。</div>
+      <div class="warning" style="margin-top:16px">HRNet 强在精度，但实时系统必须进一步考虑模型规模、输入尺寸、硬件推理库和后处理成本。</div>
+    </div>
+  </div>
+  <div class="source">来源：Sun et al., CVPR 2019；HRNet project page</div>
+</section>
+
+<section class="slide">
+  <h2>移动端路线：BlazePose 与 MoveNet 的共同取向</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>BlazePose / MediaPipe Pose</h3>
+      <p>面向移动端实时跟踪，采用轻量化设计；Google 资料中强调 33 个身体关键点，并输出图像坐标和 3D world coordinates。适合健身、体态分析、交互等单人主场景。</p>
+      <p class="small">公开资料显示 BlazePose 针对 on-device real-time 设计，论文摘要称 Pixel 2 上超过 30 FPS。</p>
+    </div>
+    <div class="card">
+      <h3>MoveNet</h3>
+      <p>TensorFlow 官方教程称其检测 17 个身体关键点，提供 Lightning 与 Thunder 两个变体：前者偏低延迟，后者偏高精度。它体现了工程落地中常见的<strong class="accent">模型分档</strong>思想。</p>
+      <p class="small">同一算法家族通常会提供轻量、标准、重型版本，以适配不同硬件和应用阈值。</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:24px">移动端实时姿态估计通常更重视：小模型、稳定跟踪、低功耗、跨设备一致性、低后处理成本，而不只追求离线 benchmark 第一名。</div>
+  <div class="source">来源：BlazePose arXiv 2020；Google Research Blog；TensorFlow MoveNet official tutorial</div>
+</section>
+
+<section class="slide">
+  <h2>近年实时多人路线：RTMPose 的研究问题</h2>
+  <div class="two-col">
+    <div>
+      <p>RTMPose 的出发点很典型：公开基准上高分模型很多，但工业落地仍会遇到模型参数重、延迟高、部署复杂的问题。它从范式、网络结构、训练策略和部署多方面做经验探索，目标是更好地平衡速度与精度。</p>
+      <ul style="margin-top:15px">
+        <li>关注多人 2D 姿态估计；</li>
+        <li>强调在 CPU、GPU、移动设备上的实时推理；</li>
+        <li>报告了 COCO 与 COCO-WholeBody 等数据集上的速度/精度结果。</li>
+      </ul>
+      <div class="warning" style="margin-top:18px">引用 FPS 时必须同时保留硬件条件。RTMPose 摘要中 RTMPose-m 在 Intel i7-11700 CPU 上 90+ FPS、GTX 1660 Ti GPU 上 430+ FPS；RTMPose-s 在 Snapdragon 865 上 70+ FPS。</div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 430 345">
+        <rect x="26" y="34" width="378" height="280" rx="20" fill="#fffdf8" stroke="#d9d3c7"/>
+        <text x="215" y="68" text-anchor="middle" class="svgtext">实时多人姿态：四个共同瓶颈</text>
+        <g>
+          <rect x="66" y="98" width="130" height="62" rx="14" class="svgblue"/><text x="131" y="126" text-anchor="middle" class="svgtext">范式</text><text x="131" y="148" text-anchor="middle" class="svgsmall">top-down?</text>
+          <rect x="234" y="98" width="130" height="62" rx="14" class="svgblue"/><text x="299" y="126" text-anchor="middle" class="svgtext">结构</text><text x="299" y="148" text-anchor="middle" class="svgsmall">backbone/head</text>
+          <rect x="66" y="198" width="130" height="62" rx="14" class="svgbox"/><text x="131" y="226" text-anchor="middle" class="svgtext">训练</text><text x="131" y="248" text-anchor="middle" class="svgsmall">augmentation/loss</text>
+          <rect x="234" y="198" width="130" height="62" rx="14" class="svgbox"/><text x="299" y="226" text-anchor="middle" class="svgtext">部署</text><text x="299" y="248" text-anchor="middle" class="svgsmall">runtime/device</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="source">来源：RTMPose arXiv 2023 / OpenReview 2024</div>
+</section>
+
+<section class="slide">
+  <h2>关键时间线：实时姿态估计的几条主线</h2>
+  <div class="timeline">
+    <div class="event top" style="left:12%"><div class="box"><h3>2017 OpenPose</h3><p>bottom-up + PAF，让多人姿态估计进入开源实时系统视野。</p></div><div class="dot"></div></div>
+    <div class="event bottom" style="left:30%"><div class="dot"></div><div class="box"><h3>2019 HRNet</h3><p>持续高分辨率表示，推动高精度关键点定位。</p></div></div>
+    <div class="event top" style="left:49%"><div class="box"><h3>2020 BlazePose</h3><p>面向移动端的 33 点人体姿态与跟踪。</p></div><div class="dot"></div></div>
+    <div class="event bottom" style="left:68%"><div class="dot"></div><div class="box"><h3>2021 MoveNet</h3><p>Lightning / Thunder 体现低延迟与高精度分档。</p></div></div>
+    <div class="event top" style="left:86%"><div class="box"><h3>2023+ RTMPose / RTMO</h3><p>面向工业部署的高性能实时多人姿态框架。</p></div><div class="dot"></div></div>
+  </div>
+</section>
+
+<section class="slide chapter">
+  <h1>三、评测与实验：怎样判断一个实时姿态系统“好”？</h1>
+  <p class="sub">不能只看精度，也不能只看 FPS；要同时看任务、数据、设备、约束和失败模式。</p>
+  <div class="big">03</div>
+</section>
+
+<section class="slide">
+  <h2>常用指标：AP、OKS、FPS 与延迟</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>精度：OKS / AP</h3>
+      <p>COCO keypoints 常用 Object Keypoint Similarity（OKS）评价预测关键点与标注关键点的接近程度，再在多个阈值上计算 AP。它类似目标检测中的 IoU 思路，但会考虑关键点类型、目标尺度和可见性。</p>
+    </div>
+    <div class="card">
+      <h3>速度：FPS / Latency</h3>
+      <p>FPS 衡量吞吐，latency 衡量单帧响应。实时交互更关心端到端延迟；离线批量处理更关心平均吞吐。两者不能混用。</p>
+    </div>
+  </div>
+  <div class="formula" style="margin-top:26px">系统价值 ≈ 姿态精度 × 稳定性 ÷（延迟 × 功耗 × 部署复杂度）</div>
+  <p class="small" style="margin-top:16px">上式不是原文公式，而是基于公开资料的教学性概括，用于说明工程评价应多目标权衡。</p>
+  <div class="source">来源：COCO dataset；Ultralytics COCO-Pose docs；MMPose benchmark</div>
+</section>
+
+<section class="slide">
+  <h2>实验设计：如果你要研究实时姿态估计</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 1000 405">
+      <defs><marker id="arr4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7fa7c8"/></marker></defs>
+      <g>
+        <rect x="45" y="70" width="150" height="80" rx="16" class="svgblue"/><text x="120" y="103" text-anchor="middle" class="svgtext">定义场景</text><text x="120" y="130" text-anchor="middle" class="svgsmall">健身/监控/康复</text>
+        <path d="M200 110 H255" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="260" y="70" width="150" height="80" rx="16" class="svgbox"/><text x="335" y="103" text-anchor="middle" class="svgtext">选择数据</text><text x="335" y="130" text-anchor="middle" class="svgsmall">COCO/自采/遮挡</text>
+        <path d="M415 110 H470" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="475" y="70" width="150" height="80" rx="16" class="svgblue"/><text x="550" y="103" text-anchor="middle" class="svgtext">选模型</text><text x="550" y="130" text-anchor="middle" class="svgsmall">OpenPose/RTMPose</text>
+        <path d="M630 110 H685" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="690" y="70" width="150" height="80" rx="16" class="svgbox"/><text x="765" y="103" text-anchor="middle" class="svgtext">部署测试</text><text x="765" y="130" text-anchor="middle" class="svgsmall">CPU/GPU/移动端</text>
+        <path d="M765 153 V220" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="690" y="225" width="150" height="80" rx="16" class="svgblue"/><text x="765" y="258" text-anchor="middle" class="svgtext">误差分析</text><text x="765" y="285" text-anchor="middle" class="svgsmall">丢点/错连/抖动</text>
+        <path d="M685 265 H630" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="475" y="225" width="150" height="80" rx="16" class="svgbox"/><text x="550" y="258" text-anchor="middle" class="svgtext">优化迭代</text><text x="550" y="285" text-anchor="middle" class="svgsmall">量化/蒸馏/跟踪</text>
+        <path d="M470 265 H415" stroke="#7fa7c8" stroke-width="3" marker-end="url(#arr4)"/>
+        <rect x="260" y="225" width="150" height="80" rx="16" class="svgblue"/><text x="335" y="258" text-anchor="middle" class="svgtext">重测</text><text x="335" y="285" text-anchor="middle" class="svgsmall">消融/跨域评估</text>
+      </g>
+      <text x="500" y="365" text-anchor="middle" class="svgsmall">研究闭环：问题定义越清楚，模型选择和指标解释越可靠</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>数据与标注：你的关键点拓扑决定了研究问题</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>COCO 17 点</h3>
+      <p>常用人体关键点基准，适合通用 2D 姿态检测；标准化评测使模型可横向比较。</p>
+    </div>
+    <div class="card">
+      <h3>Whole-body</h3>
+      <p>扩展到脸、手、脚等细粒度关键点，适合手势、舞蹈、康复、精细动作分析，但标注和计算更重。</p>
+    </div>
+    <div class="card">
+      <h3>应用自定义点</h3>
+      <p>工业检测、运动训练或医疗康复常需要自定义关键点；此时要重新设计标注规范和评价指标。</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:24px">研究建议：先明确“应用真正需要哪些点”。关键点越多不一定越好；更多关键点意味着更高标注成本、更复杂错误类型和更高延迟。</div>
+  <div class="source">来源：COCO；COCO-WholeBody；MediaPipe Pose Landmarker</div>
+</section>
+
+<section class="slide">
+  <h2>常见失败模式：实时场景中最容易被忽略的部分</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>视觉层面</h3>
+      <ul><li>遮挡：手臂被身体、物体或他人挡住</li><li>截断：身体超出画面边界</li><li>小尺度：远处人体关键点只有少量像素</li><li>运动模糊：高速动作导致关节定位不稳定</li></ul>
+    </div>
+    <div class="card">
+      <h3>系统层面</h3>
+      <ul><li>多人体身份切换：连续帧里 ID 乱跳</li><li>后处理耗时：NMS、关联、坐标变换成为瓶颈</li><li>域偏移：训练集姿态与真实场景差异大</li><li>低置信度误用：下游动作识别过度相信错误点</li></ul>
+    </div>
+  </div>
+  <div class="warning" style="margin-top:24px">论文报告的平均 AP 可能掩盖关键失败模式。真实应用需要按场景切片评估：遮挡程度、距离、光照、摄像头角度、人数密度、动作速度。</div>
+</section>
+
+<section class="slide chapter">
+  <h1>四、工程落地与研究方向</h1>
+  <p class="sub">实时姿态估计的研究价值，往往体现在“可部署、可解释、可稳定使用”的系统设计中。</p>
+  <div class="big">04</div>
+</section>
+
+<section class="slide">
+  <h2>实时优化：不是只换一个更小的模型</h2>
+  <div class="grid4">
+    <div class="card compact"><h3>输入控制</h3><p>分辨率、裁剪区域、帧率采样决定计算量上限。</p></div>
+    <div class="card compact"><h3>模型压缩</h3><p>轻量 backbone、剪枝、量化、蒸馏减少推理成本。</p></div>
+    <div class="card compact"><h3>时序利用</h3><p>跟踪与平滑减少检测频率，提升连续性。</p></div>
+    <div class="card compact"><h3>推理后端</h3><p>TensorRT、TFLite、ONNX Runtime、NPU SDK 影响巨大。</p></div>
+  </div>
+  <div class="diagram" style="margin-top:24px">
+    <svg viewBox="0 0 970 195">
+      <text x="485" y="32" text-anchor="middle" class="svgtext">速度—精度—功耗的三角权衡</text>
+      <polygon points="485,55 205,160 765,160" fill="#e9f1f8" stroke="#7fa7c8" stroke-width="2"/>
+      <circle cx="485" cy="55" r="10" fill="#2f5d88"/><circle cx="205" cy="160" r="10" fill="#2f5d88"/><circle cx="765" cy="160" r="10" fill="#2f5d88"/>
+      <text x="485" y="47" text-anchor="middle" class="svgsmall">精度</text><text x="170" y="182" class="svgsmall">低延迟</text><text x="740" y="182" class="svgsmall">低功耗/低成本</text>
+      <text x="485" y="135" text-anchor="middle" class="svgsmall">实时研究的核心不是单目标最优，而是在约束下取得可接受平衡</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>应用场景：同一姿态模型，指标重点不同</h2>
+  <table class="table">
+    <thead><tr><th>场景</th><th>更关注什么</th><th>典型难点</th><th>研究切入点</th></tr></thead>
+    <tbody>
+      <tr><td>健身与运动指导</td><td>实时反馈、角度稳定、移动端低功耗</td><td>姿态多样、镜头角度变化、用户距离变化</td><td>时序平滑、动作阶段识别、个体化阈值</td></tr>
+      <tr><td>康复与医疗辅助</td><td>可靠性、误差可解释、安全边界</td><td>小幅动作、遮挡、临床数据难获得</td><td>置信度校准、3D 关节角、跨人群泛化</td></tr>
+      <tr><td>人机交互 / AR</td><td>低延迟、稳定跟踪、设备端运行</td><td>快速动作、光照变化、背景复杂</td><td>模型轻量化、预测补偿、低延迟渲染</td></tr>
+      <tr><td>公共场景分析</td><td>多人、拥挤、遮挡、身份连续性</td><td>隐私、密集人群、远距离小人</td><td>bottom-up/one-stage、跨帧关联、隐私保护计算</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>批判性分析：读实时姿态论文时要追问的 7 个问题</h2>
+  <div class="grid2">
+    <div class="card">
+      <ol style="margin:0;padding-left:1.2em">
+        <li>FPS 是否包含检测器、后处理、图像拷贝和渲染？</li>
+        <li>测试硬件、输入分辨率、batch size 是否公开？</li>
+        <li>多人场景下推理时间是否随人数增长？</li>
+        <li>是否评估视频稳定性，而不仅是单帧 AP？</li>
+      </ol>
+    </div>
+    <div class="card">
+      <ol start="5" style="margin:0;padding-left:1.2em">
+        <li>遮挡、截断、小尺度、快速运动有没有单独分析？</li>
+        <li>移动端/边缘端是否是真机部署，还是只报告桌面 GPU？</li>
+        <li>模型输出能否被下游任务可靠使用，而非只在 benchmark 上好看？</li>
+      </ol>
+    </div>
+  </div>
+  <div class="note" style="margin-top:25px">高质量实时姿态研究应把算法、数据、系统和应用一起报告。缺少任何一环，都可能让“实时”结论难以复现。</div>
+</section>
+
+<section class="slide">
+  <h2>未来方向：从“能检测”走向“能理解、能长期稳定使用”</h2>
+  <div class="grid3">
+    <div class="card"><h3>3D 与全身姿态</h3><p>从 17 点 2D 骨架扩展到 3D、手脸脚全身关键点，提升动作语义表达能力。</p></div>
+    <div class="card"><h3>视频一致性</h3><p>减少抖动、丢点和身份切换，让姿态成为可靠的时间序列信号。</p></div>
+    <div class="card"><h3>开放场景鲁棒性</h3><p>遮挡、低光、小目标、非标准姿态、跨相机域偏移仍是难点。</p></div>
+    <div class="card"><h3>端侧智能</h3><p>在手机、摄像头、AR 设备、机器人上低功耗运行，并保护隐私。</p></div>
+    <div class="card"><h3>多模态融合</h3><p>结合 IMU、深度相机、事件相机或语言模型，增强推理和解释能力。</p></div>
+    <div class="card"><h3>可信评估</h3><p>从平均 AP 走向不确定性、校准、场景切片、下游任务收益评估。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>研究入门路线：从复现到提出问题</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>第一阶段：跑通系统</h3>
+      <ul><li>使用 MediaPipe / MoveNet / YOLO-pose / MMPose 跑实时 demo；</li><li>记录 FPS、延迟、CPU/GPU 占用和失败案例；</li><li>理解关键点格式和坐标变换。</li></ul>
+    </div>
+    <div class="card">
+      <h3>第二阶段：做可解释实验</h3>
+      <ul><li>固定硬件和数据，比较模型、分辨率、后处理策略；</li><li>按遮挡、尺度、动作速度进行切片分析；</li><li>将姿态输出接入一个下游任务，如动作计数或异常检测。</li></ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:26px">好的研究问题通常来自失败案例：不是“再做一个姿态模型”，而是明确说明在哪个实时场景、哪个瓶颈、哪类错误上取得改进。</div>
+</section>
+
+<section class="slide">
+  <h2>核心结论</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>概念层面</h3>
+      <p>姿态估计是把人体从像素表示转成关键点结构；实时姿态估计进一步要求在时延、功耗和稳定性约束下持续输出。</p>
+    </div>
+    <div class="card">
+      <h3>方法层面</h3>
+      <p>OpenPose 展示了 bottom-up + PAF 的多人关联思路；HRNet 代表高分辨率特征对精细定位的重要性；BlazePose、MoveNet、RTMPose 等体现了实时部署导向。</p>
+    </div>
+    <div class="card">
+      <h3>评测层面</h3>
+      <p>AP/OKS 只能说明单帧关键点精度，不能完整说明实时系统质量；还要看延迟、稳定性、真机硬件和场景切片。</p>
+    </div>
+    <div class="card">
+      <h3>研究层面</h3>
+      <p>最有价值的问题往往不是“模型更大更准”，而是“在真实约束下更稳、更快、更可复现、更能服务下游任务”。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>参考资料与来源</h2>
+  <table class="table">
+    <thead><tr><th>主题</th><th>来源</th></tr></thead>
+    <tbody>
+      <tr><td>OpenPose / PAF</td><td>Cao et al. “Realtime Multi-Person 2D Pose Estimation using Part Affinity Fields”, CVPR 2017；OpenPose arXiv 2018, https://arxiv.org/abs/1812.08008</td></tr>
+      <tr><td>BlazePose</td><td>Bazarevsky et al. “BlazePose: On-device Real-time Body Pose tracking”, arXiv 2020, https://arxiv.org/abs/2006.10204；Google Research Blog, 2020</td></tr>
+      <tr><td>MoveNet</td><td>TensorFlow Hub tutorial “MoveNet: Ultra fast and accurate pose detection model”, https://www.tensorflow.org/hub/tutorials/movenet</td></tr>
+      <tr><td>RTMPose</td><td>Jiang et al. “RTMPose: Real-Time Multi-Person Pose Estimation based on MMPose”, arXiv 2023, https://arxiv.org/abs/2303.07399</td></tr>
+      <tr><td>HRNet</td><td>Sun et al. “Deep High-Resolution Representation Learning for Human Pose Estimation”, CVPR 2019；HRNet project page</td></tr>
+      <tr><td>数据与评测</td><td>COCO dataset, https://cocodataset.org/；Ultralytics COCO-Pose docs；MMPose benchmark docs</td></tr>
+      <tr><td>MediaPipe / Pose Landmarker</td><td>Google AI Edge MediaPipe Pose Landmarker documentation, https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker</td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:16px">未提供单篇原文，故本页列出用于构建领域综述的公开资料；具体数值和结论请以对应论文或官方文档原文为准。</p>
+</section>
+
+</div>
+<div class="controls">
+  <button id="prev">上一页</button>
+  <div class="counter" id="counter">1 / 1</div>
+  <button id="next">下一页</button>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const prev=document.getElementById('prev');
+  const next=document.getElementById('next');
+  const counter=document.getElementById('counter');
+  const bar=document.getElementById('bar');
+  let index=0;
+  function show(i){
+    index=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===index));
+    counter.textContent=(index+1)+' / '+slides.length;
+    prev.disabled=index===0; next.disabled=index===slides.length-1;
+    bar.style.width=((index+1)/slides.length*100)+'%';
+    const frags=[...slides[index].querySelectorAll('.frag')];
+    frags.forEach((f,j)=>{ setTimeout(()=>f.classList.add('show'), 120+j*130); });
+  }
+  prev.addEventListener('click',()=>show(index-1));
+  next.addEventListener('click',()=>show(index+1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(index+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(index-1)}
+    if(e.key==='Home'){show(0)}
+    if(e.key==='End'){show(slides.length-1)}
+    if(e.key.toLowerCase()==='f'){
+      const el=document.documentElement;
+      if(!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen();
+      else if(document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+  let startX=null;
+  document.addEventListener('pointerdown',e=>{startX=e.clientX});
+  document.addEventListener('pointerup',e=>{if(startX===null)return; const dx=e.clientX-startX; if(Math.abs(dx)>70){show(index+(dx<0?1:-1));} startX=null;});
+  show(0);
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

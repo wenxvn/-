@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>开放关键点姿态估计：从固定骨架到任意关键点</title>
+<style>
+  :root{
+    --bg:#f4f1e8;
+    --paper:#fbfaf6;
+    --ink:#243142;
+    --muted:#697586;
+    --blue:#2b6ea6;
+    --blue2:#dcebf7;
+    --blue3:#6f9cc4;
+    --line:#d7d2c4;
+    --warn:#8a5a22;
+    --green:#4c7f6b;
+    --shadow:0 14px 34px rgba(35,49,66,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;overflow:hidden}
+  .deck{position:relative;width:100vw;height:100vh;background:linear-gradient(135deg,#f7f4ed,#ece8dc)}
+  .slide{position:absolute;left:50%;top:50%;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%) scale(.985);padding:5.1vh 6.2vw;background:var(--paper);box-shadow:var(--shadow);border:1px solid rgba(148,136,112,.25);border-radius:16px;opacity:0;pointer-events:none;transition:opacity .36s ease, transform .36s ease;overflow:hidden}
+  .slide.active{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .slide::before{content:"";position:absolute;left:0;top:0;right:0;height:8px;background:linear-gradient(90deg,var(--blue),#9ec4df);opacity:.86}
+  h1,h2,h3{margin:0;color:#18314b;line-height:1.12;font-weight:760}
+  h1{font-size:54px;letter-spacing:-.8px}
+  h2{font-size:36px;margin-bottom:22px;border-left:8px solid var(--blue);padding-left:16px}
+  h3{font-size:23px;margin-bottom:10px;color:var(--blue)}
+  p{font-size:18px;line-height:1.55;margin:8px 0;color:var(--ink)}
+  .subtitle{font-size:23px;color:var(--muted);margin-top:22px;max-width:940px;line-height:1.45}
+  .source-note{position:absolute;left:6.2vw;bottom:3.1vh;font-size:12px;color:#7f8794;max-width:85%}
+  .tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--blue2);color:var(--blue);font-size:14px;font-weight:700;margin:0 6px 6px 0}
+  .grid{display:grid;gap:18px}
+  .grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.four{grid-template-columns:repeat(4,1fr)}
+  .card{background:#fffefb;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 8px 18px rgba(36,49,66,.06)}
+  .card.small{padding:14px}.card.blue{background:#f0f7fc;border-color:#c8dfef}.card.warn{background:#fbf4e8;border-color:#e1caa5}.card.green{background:#edf6f1;border-color:#bfd8cc}
+  .lead{font-size:24px;line-height:1.42;color:#243142;font-weight:630}
+  .muted{color:var(--muted)}
+  .em{color:var(--blue);font-weight:760}
+  .eq{font-family:Georgia,"Times New Roman",serif;background:#f6f7f8;border:1px solid #d6dbe1;border-radius:10px;padding:12px 14px;font-size:20px;line-height:1.4}
+  ul{margin:8px 0 0 0;padding-left:22px} li{font-size:18px;line-height:1.42;margin:8px 0}
+  table{width:100%;border-collapse:collapse;background:#fffefb;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:16px}
+  th{background:#e7f1f9;color:#1d527d;text-align:left;font-weight:750} th,td{padding:11px 12px;border-bottom:1px solid #e3ded0;vertical-align:top} tr:last-child td{border-bottom:0}
+  .cols{display:flex;gap:22px;align-items:flex-start}.col{flex:1}.col.narrow{flex:.82}.col.wide{flex:1.18}
+  .arrow{font-size:26px;color:var(--blue);font-weight:800;align-self:center}
+  .flow{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:20px}.node{background:#fff;border:2px solid #c9dff0;border-radius:14px;padding:15px 13px;text-align:center;min-height:82px;display:flex;align-items:center;justify-content:center;flex-direction:column;flex:1}.node strong{color:var(--blue);font-size:18px}.node span{font-size:14px;color:var(--muted);margin-top:5px;line-height:1.25}
+  .axis{position:relative;height:8px;background:#d9e6ef;border-radius:99px;margin:34px 30px 42px}.milestone{position:absolute;top:-18px;width:18px;height:18px;background:var(--blue);border-radius:50%;border:4px solid #e9f3fa}.miletext{position:absolute;top:22px;width:190px;transform:translateX(-50%);font-size:15px;text-align:center;color:#435166}.miletext strong{display:block;color:#1d527d;font-size:17px;margin-bottom:4px}
+  .diagram{background:#fffefb;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 8px 18px rgba(36,49,66,.05)}
+  svg{max-width:100%;height:auto;display:block}
+  .split-title{font-size:18px;font-weight:760;color:#1d527d;margin-bottom:8px}
+  .quote{border-left:4px solid var(--blue);padding:12px 16px;background:#f4f9fd;border-radius:0 12px 12px 0;font-size:20px;line-height:1.5;color:#2e3a47}
+  .big-number{font-size:42px;color:var(--blue);font-weight:800;line-height:1}.label{font-size:15px;color:var(--muted)}
+  .footer{position:absolute;right:6.2vw;bottom:3.1vh;font-size:13px;color:#7f8794}.progress-wrap{position:fixed;left:0;right:0;bottom:0;height:5px;background:rgba(36,49,66,.12);z-index:20}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),#8bbce0);transition:width .25s ease}.nav{position:fixed;right:22px;bottom:18px;display:flex;gap:8px;z-index:30}.nav button{border:1px solid #b9c8d3;background:#fffefb;color:#1d527d;border-radius:999px;padding:9px 14px;font-weight:750;box-shadow:0 4px 12px rgba(0,0,0,.08);cursor:pointer}.nav button:hover{background:#eaf4fb}.counter{position:fixed;left:22px;bottom:18px;background:rgba(255,254,251,.86);border:1px solid #cfc7b6;border-radius:999px;padding:8px 12px;font-size:13px;color:#475569;z-index:30}
+  .fragment{opacity:1;transform:none;transition:none}.fragment.visible{opacity:1;transform:none}
+  .cover{display:flex;flex-direction:column;justify-content:center}.cover .rule{width:160px;height:6px;background:var(--blue);border-radius:999px;margin:26px 0}.cover .meta{margin-top:46px;display:flex;gap:12px;flex-wrap:wrap}.chapter{display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#fbfaf6,#edf4f9)}.chapter h1{font-size:48px}.chapter p{font-size:23px;color:var(--muted);max-width:820px;margin:24px auto 0}
+  .callout{padding:15px 18px;border-radius:14px;background:#eef6fc;border-left:6px solid var(--blue);font-size:19px;line-height:1.45}.mini{font-size:15px;color:var(--muted);line-height:1.35}.nowrap{white-space:nowrap}
+  @media (max-width:900px){h1{font-size:42px}h2{font-size:30px}p,li{font-size:16px}.slide{padding:42px 46px}.grid.three,.grid.four{grid-template-columns:1fr 1fr}.cols{flex-direction:column}.source-note{display:none}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide cover active">
+  <div class="tag">开放关键点姿态估计</div>
+  <h1>从固定骨架到任意关键点</h1>
+  <div class="rule"></div>
+  <p class="subtitle">把“姿态估计”从固定人体/动物关节点，推进到可由文本、视觉提示或几何向量指定的开放关键点检测。</p>
+  <div class="meta">
+    <span class="tag">Open-Vocabulary Keypoint Detection</span>
+    <span class="tag">Promptable Pose Estimation</span>
+    <span class="tag">Any Keypoints</span>
+    <span class="tag">Vision-Language Models</span>
+  </div>
+  <div class="source-note">资料范围：当前未提供单篇论文原文，本课件按“领域综述讲义”组织，核心依据为 Ludwig et al. 2022、Zhang et al. 2024 KDSM、Yang et al. 2024 X-Pose 等公开论文。</div>
+</section>
+
+<section class="slide">
+  <h2>研究问题：为什么“固定关键点”不够用</h2>
+  <div class="cols">
+    <div class="col wide">
+      <p class="lead">传统姿态估计通常假设：类别已知、骨架固定、关键点集合固定。</p>
+      <div class="grid two" style="margin-top:18px">
+        <div class="card fragment"><h3>训练集决定输出</h3><p>COCO 人体 17 点、AP-10K 动物关键点等数据集预先定义了可预测点位；模型头部通常与这些点一一对应。</p></div>
+        <div class="card fragment"><h3>新点位成本高</h3><p>想新增“滑雪板尖端”“脊柱 30% 位置”“猫耳尖”等点，往往需要重新标注、重新训练或更换输出头。</p></div>
+        <div class="card fragment"><h3>新物种/新类别泛化弱</h3><p>同名关键点在不同物种中的外观、尺度和拓扑关系不同，固定骨架限制了迁移。</p></div>
+        <div class="card fragment"><h3>实际任务更开放</h3><p>运动分析、动物行为、机器人操作、医学/工业检测常要求按任务临时指定“有用的局部点”。</p></div>
+      </div>
+    </div>
+    <div class="col narrow diagram">
+      <svg viewBox="0 0 420 390" aria-label="固定关键点到开放关键点示意">
+        <rect x="22" y="22" width="376" height="146" rx="18" fill="#f3f6f8" stroke="#d0d9e0"/>
+        <text x="42" y="54" font-size="19" font-weight="700" fill="#1d527d">封闭式姿态估计</text>
+        <text x="42" y="84" font-size="14" fill="#697586">输出通道与预定义关键点一一对应</text>
+        <text x="42" y="112" font-size="14" fill="#697586">只回答：头、肩、肘、膝等固定点位</text>
+        <circle cx="304" cy="90" r="19" fill="#6f9cc4"/>
+        <line x1="304" y1="109" x2="304" y2="146" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="304" y1="121" x2="272" y2="139" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="304" y1="121" x2="336" y2="139" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="304" y1="146" x2="278" y2="164" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="304" y1="146" x2="330" y2="164" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <rect x="22" y="214" width="376" height="146" rx="18" fill="#eef6fc" stroke="#bdd6e8"/>
+        <text x="42" y="246" font-size="19" font-weight="700" fill="#1d527d">开放关键点姿态估计</text>
+        <text x="42" y="276" font-size="14" fill="#697586">关键点可由提示动态指定：</text>
+        <text x="42" y="298" font-size="14" fill="#697586">背部中点、耳尖、工具末端等</text>
+        <path d="M118 326 C176 287, 259 287, 320 326" fill="none" stroke="#2b6ea6" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="118" cy="326" r="8" fill="#2b6ea6"/>
+        <circle cx="320" cy="326" r="8" fill="#2b6ea6"/>
+        <circle cx="204" cy="295" r="9" fill="#d98b32"/>
+        <circle cx="252" cy="301" r="9" fill="#d98b32"/>
+        <text x="192" y="286" font-size="12" fill="#8a5a22">任意查询点</text>
+      </svg>
+    </div>
+  </div>
+  <div class="source-note">依据：固定关键点与新增点需重训的问题见 Ludwig et al., WACV Workshop 2022, Abstract；X-Pose 对两阶段/固定点局限的讨论见 Sec.1–2。</div>
+</section>
+
+<section class="slide">
+  <h2>核心概念：开放性到底“开放”在哪里</h2>
+  <div class="grid three">
+    <div class="card blue fragment"><h3>Open-set / Open-world</h3><p>测试时可能出现训练集没有覆盖的对象类别、物种、姿态、外观风格或关键点组合。</p></div>
+    <div class="card blue fragment"><h3>Open-vocabulary</h3><p>用自然语言表达类别和关键点，例如 “the left ear tip of a cat”，让模型借助语义理解定位点位。</p></div>
+    <div class="card blue fragment"><h3>Promptable</h3><p>模型通过提示控制输出：文本提示、视觉支持图、点位示例、关键点向量或它们的组合。</p></div>
+  </div>
+  <div class="grid two" style="margin-top:20px">
+    <div class="card"><h3>它不是简单的“更多关键点”</h3><p>真正难点是：关键点定义可变、类别可变、实例数量可变，模型仍要保持像素级定位精度。</p></div>
+    <div class="card"><h3>它也不是纯语义分类</h3><p>开放词表检测只要知道“是什么”；开放关键点还要回答“在图像哪里”，因此需要语义对齐 + 空间定位 + 几何结构。</p></div>
+  </div>
+  <div class="callout fragment" style="margin-top:20px">一句话定义：开放关键点姿态估计希望在给定图像和可变提示后，定位任意对象上的任意语义关键点，并尽量泛化到训练中未出现的对象—关键点组合。</div>
+  <div class="source-note">依据：KDSM 对 OVKD 的任务定义见 Sec.3.1；X-Pose 对 textual / visual / combined prompts 的设置见 Sec.3。</div>
+</section>
+
+<section class="slide chapter">
+  <div>
+    <h1>领域路线</h1>
+    <p>从“输出头固定”到“提示驱动”：关键变化是把关键点从类别标签，变成可被语言、视觉和几何结构描述的查询。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>发展脉络：三条路线共同推动“开放”</h2>
+  <div class="axis">
+    <div class="milestone" style="left:4%"></div><div class="miletext" style="left:4%"><strong>封闭监督</strong>固定骨架、固定输出通道</div>
+    <div class="milestone" style="left:30%"></div><div class="miletext" style="left:30%"><strong>中间关键点</strong>用向量描述两标准点之间的位置</div>
+    <div class="milestone" style="left:58%"></div><div class="miletext" style="left:58%"><strong>少样本/类无关</strong>用支持图帮助迁移到新物种</div>
+    <div class="milestone" style="left:86%"></div><div class="miletext" style="left:86%"><strong>开放词表/多模态提示</strong>文本或视觉提示指定任意关键点</div>
+  </div>
+  <div class="grid three" style="margin-top:108px">
+    <div class="card fragment"><h3>A. 几何连续化</h3><p>把身体部位上的中间点表示为标准关键点的线性组合；目标是无需重新训练即可查询连续位置。</p></div>
+    <div class="card fragment"><h3>B. 语义开放化</h3><p>借助视觉语言模型，把“物种 + 关键点名称”转化成文本特征，匹配局部视觉特征或热图。</p></div>
+    <div class="card fragment"><h3>C. 提示统一化</h3><p>在一个端到端框架中同时支持文本提示、视觉提示和多对象检测，减少对外部检测器和固定骨架的依赖。</p></div>
+  </div>
+  <div class="source-note">依据：Ludwig et al. 2022；KDSM/IJCV 2024；X-Pose/ECCV 2024。</div>
+</section>
+
+<section class="slide">
+  <h2>封闭式 vs 开放式：任务假设的变化</h2>
+  <table>
+    <thead><tr><th>维度</th><th>封闭式关键点姿态估计</th><th>开放关键点姿态估计</th><th>研究含义</th></tr></thead>
+    <tbody>
+      <tr><td>类别集合</td><td>训练/测试类别基本一致</td><td>测试可能出现新物种、新对象、新风格</td><td>需要跨类别语义泛化</td></tr>
+      <tr><td>关键点集合</td><td>固定 K 个点，输出头与 K 对齐</td><td>关键点由提示动态指定</td><td>需要查询式输出，而非固定通道</td></tr>
+      <tr><td>输入条件</td><td>图像或裁剪实例</td><td>图像 + 文本/视觉/向量提示</td><td>提示设计成为模型能力的一部分</td></tr>
+      <tr><td>输出</td><td>单人/单类/预定义骨架</td><td>多对象、多类别、任意关键点坐标或热图</td><td>检测、匹配、定位需端到端协同</td></tr>
+      <tr><td>失败模式</td><td>遮挡、尺度、定位偏差</td><td>还包括语义歧义、提示不稳定、跨域失配</td><td>评价协议必须覆盖开放组合</td></tr>
+    </tbody>
+  </table>
+  <div class="callout fragment" style="margin-top:22px">开放关键点并不是替代传统姿态估计，而是把传统方法难以覆盖的“新点位、新对象、新任务”纳入统一框架。</div>
+</section>
+
+<section class="slide">
+  <h2>路线 A：把关键点看成连续几何查询</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="lead">Ludwig et al. 将“任意中间点”表示为标准关键点之间的线性组合。</p>
+      <div class="eq fragment">若点位位于标准关键点 <b>i</b> 到 <b>j</b> 连线的比例 <b>p</b> 处：<br/>v<sub>k</sub> = 1−p, k=i；&nbsp; v<sub>k</sub> = p, k=j；&nbsp; 其他位置为 0</div>
+      <ul>
+        <li class="fragment">关键点向量不再只是 one-hot 标签，而可以描述“介于两个已知点之间”的位置。</li>
+        <li class="fragment">训练时随机生成中间点，推理时可单独查询任意中间点。</li>
+        <li class="fragment">适合身体部位/器械上沿线定义的点，例如滑雪板尖端、躯干中点、前臂某比例位置。</li>
+      </ul>
+    </div>
+    <div class="col diagram">
+      <svg viewBox="0 0 470 335" aria-label="关键点向量示意">
+        <text x="35" y="34" font-size="19" font-weight="700" fill="#1d527d">中间关键点 = 两端标准点的加权组合</text>
+        <line x1="92" y1="122" x2="386" y2="228" stroke="#2b6ea6" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="92" cy="122" r="14" fill="#2b6ea6"/>
+        <text x="72" y="98" font-size="16" fill="#1d527d">i</text>
+        <circle cx="386" cy="228" r="14" fill="#2b6ea6"/>
+        <text x="404" y="236" font-size="16" fill="#1d527d">j</text>
+        <circle cx="210" cy="165" r="17" fill="#d98b32"/>
+        <text x="205" y="170" font-size="15" fill="#fff" font-weight="700">p</text>
+        <text x="118" y="86" font-size="15" fill="#697586">权重 1−p</text>
+        <text x="315" y="197" font-size="15" fill="#697586">权重 p</text>
+        <rect x="84" y="258" width="302" height="44" rx="12" fill="#f3f6f8" stroke="#d0d9e0"/>
+        <text x="120" y="286" font-size="18" fill="#243142">v = [0, …, 1−p, …, p, …, 0]</text>
+      </svg>
+      <div class="mini">直觉：如果模型理解了两端点及其连线，就可以把“中间位置”当成一个可查询的连续点。</div>
+    </div>
+  </div>
+  <div class="source-note">依据：Ludwig et al., 2022, Sec.3.2 Keypoint Vectors；模型 F full PCK 84.8%、生成点 PCK 86.3% 见实验讨论。</div>
+</section>
+
+<section class="slide">
+  <h2>路线 B：用语言把关键点“语义化”</h2>
+  <div class="cols">
+    <div class="col wide">
+      <p class="lead">OVKD（Open-Vocabulary Keypoint Detection）把输入提示写成“物种/对象 + 关键点名称”，让文本语义参与定位。</p>
+      <div class="flow fragment">
+        <div class="node"><strong>图像</strong><span>动物/人脸/身体</span></div><div class="arrow">→</div>
+        <div class="node"><strong>文本提示</strong><span>“the neck of a giraffe”</span></div><div class="arrow">→</div>
+        <div class="node"><strong>语义-视觉匹配</strong><span>文本特征 × 局部视觉特征</span></div><div class="arrow">→</div>
+        <div class="node"><strong>热图 / 坐标</strong><span>定位指定关键点</span></div>
+      </div>
+      <div class="grid two" style="margin-top:22px">
+        <div class="card fragment"><h3>KDSM 的基本思路</h3><p>将视觉语言模型的文本特征与局部关键点视觉特征对齐；通过语义特征匹配提升零样本关键点定位。</p></div>
+        <div class="card fragment"><h3>为什么比 few-shot 更开放</h3><p>few-shot 类无关方法通常测试时仍需要带标注支持图；OVKD 目标是不再依赖测试时标注，只用语言提示。</p></div>
+      </div>
+    </div>
+    <div class="col narrow diagram">
+      <svg viewBox="0 0 430 420">
+        <rect x="36" y="38" width="150" height="84" rx="15" fill="#eef6fc" stroke="#b8d5e8"/>
+        <text x="68" y="74" font-size="17" font-weight="700" fill="#1d527d">Text Encoder</text><text x="54" y="101" font-size="14" fill="#697586">species + keypoint</text>
+        <rect x="244" y="38" width="150" height="84" rx="15" fill="#f6f7f8" stroke="#d0d9e0"/>
+        <text x="280" y="74" font-size="17" font-weight="700" fill="#1d527d">Image Encoder</text><text x="280" y="101" font-size="14" fill="#697586">local features</text>
+        <path d="M186 80 C210 80,220 80,244 80" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+        <rect x="88" y="180" width="254" height="70" rx="16" fill="#fffefb" stroke="#d7d2c4"/>
+        <text x="130" y="207" font-size="18" font-weight="700" fill="#1d527d">Semantic-feature Matching</text><text x="123" y="231" font-size="14" fill="#697586">让“词义”对齐“局部可见特征”</text>
+        <path d="M111 122 C111 150,150 158,170 180" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#arr)"/><path d="M319 122 C319 150,280 158,260 180" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+        <rect x="66" y="306" width="122" height="62" rx="14" fill="#edf6f1" stroke="#bed8ca"/><text x="97" y="333" font-size="17" font-weight="700" fill="#4c7f6b">DDMM</text><text x="88" y="354" font-size="13" fill="#697586">分布矩阵匹配</text>
+        <rect x="242" y="306" width="122" height="62" rx="14" fill="#edf6f1" stroke="#bed8ca"/><text x="273" y="333" font-size="17" font-weight="700" fill="#4c7f6b">VKRA</text><text x="255" y="354" font-size="13" fill="#697586">视觉-关键点关系</text>
+        <path d="M190 250 C165 270,145 286,127 306" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#arr)"/><path d="M240 250 C265 270,285 286,303 306" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+        <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2b6ea6"/></marker></defs>
+      </svg>
+    </div>
+  </div>
+  <div class="source-note">依据：Zhang et al., “Open-Vocabulary Animal Keypoint Detection with Semantic-feature Matching”, IJCV 2024, Abstract、Sec.3.1、Fig.1–2。</div>
+</section>
+
+<section class="slide">
+  <h2>路线 C：X-Pose 的端到端多模态提示框架</h2>
+  <div class="cols">
+    <div class="col diagram wide">
+      <svg viewBox="0 0 800 360" aria-label="X-Pose simplified architecture">
+        <defs><marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2b6ea6"/></marker></defs>
+        <rect x="24" y="130" width="116" height="72" rx="16" fill="#f6f7f8" stroke="#d0d9e0"/><text x="54" y="160" font-size="18" font-weight="700" fill="#1d527d">图像</text><text x="42" y="184" font-size="14" fill="#697586">multi-object</text>
+        <rect x="24" y="28" width="116" height="72" rx="16" fill="#eef6fc" stroke="#bdd6e8"/><text x="50" y="58" font-size="18" font-weight="700" fill="#1d527d">文本提示</text><text x="39" y="82" font-size="14" fill="#697586">object / part / keypoint</text>
+        <rect x="24" y="260" width="116" height="72" rx="16" fill="#eef6fc" stroke="#bdd6e8"/><text x="50" y="290" font-size="18" font-weight="700" fill="#1d527d">视觉提示</text><text x="36" y="314" font-size="14" fill="#697586">support points</text>
+        <rect x="216" y="124" width="134" height="84" rx="16" fill="#fffefb" stroke="#d7d2c4"/><text x="239" y="158" font-size="18" font-weight="700" fill="#1d527d">Backbone</text><text x="235" y="183" font-size="14" fill="#697586">图像特征</text>
+        <rect x="402" y="70" width="170" height="190" rx="18" fill="#f0f7fc" stroke="#bdd6e8"/><text x="430" y="118" font-size="18" font-weight="700" fill="#1d527d">跨模态增强</text><text x="434" y="148" font-size="14" fill="#697586">提示 × 图像特征</text><text x="432" y="178" font-size="14" fill="#697586">对象级语义</text><text x="432" y="208" font-size="14" fill="#697586">关键点级语义</text>
+        <rect x="632" y="66" width="142" height="82" rx="16" fill="#edf6f1" stroke="#bed8ca"/><text x="665" y="101" font-size="18" font-weight="700" fill="#4c7f6b">对象框</text><text x="656" y="126" font-size="14" fill="#697586">object boxes</text>
+        <rect x="632" y="214" width="142" height="82" rx="16" fill="#edf6f1" stroke="#bed8ca"/><text x="653" y="249" font-size="18" font-weight="700" fill="#4c7f6b">关键点坐标</text><text x="654" y="274" font-size="14" fill="#697586">keypoint set</text>
+        <path d="M140 166 L216 166" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a2)"/><path d="M350 166 L402 166" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a2)"/><path d="M140 64 C240 64,300 90,402 118" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a2)"/><path d="M140 296 C260 296,318 236,402 215" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a2)"/><path d="M572 130 C600 125,610 112,632 107" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a2)"/><path d="M572 204 C600 210,610 236,632 255" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a2)"/>
+      </svg>
+    </div>
+    <div class="col narrow">
+      <p class="lead">X-Pose 的目标是“检测任意关键点”：多对象、多类别、文本/视觉提示统一到端到端模型中。</p>
+      <ul>
+        <li class="fragment"><span class="em">输入：</span>一张图像 + 文本提示或视觉提示。</li>
+        <li class="fragment"><span class="em">中间：</span>跨模态特征增强器让提示信息影响图像特征。</li>
+        <li class="fragment"><span class="em">输出：</span>同时预测对象框和对应关键点。</li>
+        <li class="fragment"><span class="em">关键：</span>对象级与关键点级对齐损失，学习“词—对象”和“词—关键点”的映射。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="source-note">依据：Yang et al., X-Pose, ECCV 2024, Fig.3、Sec.3；GitHub README 称支持 textual/visual prompts。</div>
+</section>
+
+<section class="slide">
+  <h2>数据层面的突破：从小骨架到统一关键点语义</h2>
+  <div class="cols">
+    <div class="col">
+      <p class="lead">开放关键点模型不仅靠架构，还高度依赖数据统一。</p>
+      <div class="grid three" style="margin-top:20px">
+        <div class="card blue fragment"><div class="big-number">13</div><div class="label">统一的关键点检测数据集</div></div>
+        <div class="card blue fragment"><div class="big-number">338</div><div class="label">关键点名称 / 定义</div></div>
+        <div class="card blue fragment"><div class="big-number">1,237</div><div class="label">对象类别</div></div>
+      </div>
+      <div class="card fragment" style="margin-top:18px"><h3>UniKPT 的意义</h3><p>它不只是拼接数据集，而是重建不同类别和关键点之间的语义关系，并给每个关键点唯一名称，使模型能学习“关键点级语义”。</p></div>
+    </div>
+    <div class="col diagram">
+      <svg viewBox="0 0 520 360">
+        <defs><marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2b6ea6"/></marker></defs>
+        <rect x="40" y="42" width="120" height="58" rx="13" fill="#f6f7f8" stroke="#d0d9e0"/><text x="70" y="77" font-size="16" fill="#1d527d" font-weight="700">COCO</text>
+        <rect x="40" y="132" width="120" height="58" rx="13" fill="#f6f7f8" stroke="#d0d9e0"/><text x="65" y="167" font-size="16" fill="#1d527d" font-weight="700">AP-10K</text>
+        <rect x="40" y="222" width="120" height="58" rx="13" fill="#f6f7f8" stroke="#d0d9e0"/><text x="56" y="257" font-size="16" fill="#1d527d" font-weight="700">Human-Art</text>
+        <rect x="225" y="106" width="120" height="110" rx="16" fill="#eef6fc" stroke="#bdd6e8"/><text x="252" y="143" font-size="18" fill="#1d527d" font-weight="700">语义对齐</text><text x="248" y="171" font-size="14" fill="#697586">同名关键点</text><text x="245" y="193" font-size="14" fill="#697586">跨类别标准化</text>
+        <rect x="405" y="102" width="86" height="118" rx="16" fill="#edf6f1" stroke="#bed8ca"/><text x="421" y="144" font-size="18" fill="#4c7f6b" font-weight="700">UniKPT</text><text x="421" y="172" font-size="14" fill="#697586">统一训练</text><text x="422" y="194" font-size="14" fill="#697586">开放泛化</text>
+        <path d="M160 71 C194 76,200 116,225 135" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a3)"/><path d="M160 161 L225 161" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a3)"/><path d="M160 251 C194 247,200 204,225 187" stroke="#2b6ea6" stroke-width="3" fill="none" marker-end="url(#a3)"/><path d="M345 161 L405 161" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a3)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="source-note">依据：X-Pose, Sec.1/Contributions：UniKPT 统一 13 个数据集，338 个关键点，1,237 类，超过 400K instances。</div>
+</section>
+
+<section class="slide">
+  <h2>评价方式：开放关键点不能只看一个 AP</h2>
+  <div class="grid three">
+    <div class="card fragment"><h3>PCK</h3><p>Percentage of Correct Keypoints：预测点距离真值小于阈值即为正确。常用于少样本/支持图关键点任务。</p></div>
+    <div class="card fragment"><h3>OKS / AP</h3><p>Object Keypoint Similarity 与 COCO 风格 AP：考虑关键点距离、尺度和可见性，适合多对象检测。</p></div>
+    <div class="card fragment"><h3>开放划分</h3><p>训练/测试在物种、对象类别或关键点定义上不重合，用来检验 zero-shot 或 cross-category 泛化。</p></div>
+  </div>
+  <div class="callout fragment" style="margin-top:24px">评价重点应从“已知骨架上的精度”扩展到三件事：能否理解提示、能否找对对象、能否在未见组合上稳定定位。</div>
+  <table style="margin-top:22px">
+    <thead><tr><th>测试问题</th><th>典型实验设计</th><th>要警惕的偏差</th></tr></thead>
+    <tbody>
+      <tr><td>新关键点</td><td>保留部分关键点作为未见 keypoints</td><td>名称泄漏、对称点混淆</td></tr>
+      <tr><td>新物种/新类别</td><td>按 animal order 或 object category 划分</td><td>训练集中相近物种造成“伪开放”</td></tr>
+      <tr><td>多对象真实场景</td><td>图像含多个类别/实例，要求同时输出框与关键点</td><td>外部检测器误差或重复框影响</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide">
+  <h2>代表性结果：开放能力来自“结构 + 语义 + 数据”</h2>
+  <div class="grid two">
+    <div class="card blue fragment">
+      <h3>X-Pose：多模态提示带来跨任务提升</h3>
+      <table>
+        <tbody>
+          <tr><td>视觉提示 MP-100</td><td>Mean PCK 86.14，比 CapeFormer 提升 6.44</td></tr>
+          <tr><td>文本提示 AP-10K</td><td>两个 zero-shot setting 中 AP 分别比 CLAMP 高 6.9 / 7.0</td></tr>
+          <tr><td>端到端 AP-10K</td><td>X-Pose-T 73.2 AP，比同数据训练的 ED-Pose 高 27.7 AP</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card green fragment">
+      <h3>任意中间点：关键点向量可直接查询</h3>
+      <p>在滑雪跳跃数据中，关键点向量模型既保持标准点性能，又能直接检测随机生成的中间点；论文报告 full PCK 84.8%，生成点 PCK 86.3%。</p>
+    </div>
+  </div>
+  <div class="grid two" style="margin-top:18px">
+    <div class="card fragment"><h3>KDSM：从支持图转向文本提示</h3><p>KDSM 将 OVKD 定义为零样本任务，目标是在测试时不需要带标注支持图，而用语言提示定位任意物种的任意关键点。</p></div>
+    <div class="card warn fragment"><h3>结果解读</h3><p>这些数字说明开放关键点不是只靠更大模型；有效提示、跨模态对齐、统一数据和结构约束缺一不可。</p></div>
+  </div>
+  <div class="source-note">来源：X-Pose Table 3/4/6/7；Ludwig et al. Sec.4 实验讨论；KDSM Abstract 与 Sec.3。</div>
+</section>
+
+<section class="slide">
+  <h2>方法直觉：为什么视觉语言模型有帮助</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="quote">“left ear”“eye”“neck”“tail tip” 不是孤立标签，而是跨物种、跨图像风格共享的语义概念。</div>
+      <div class="grid two" style="margin-top:22px">
+        <div class="card fragment"><h3>语义锚点</h3><p>文本提示提供高层概念，使模型知道要找的是哪一类局部结构。</p></div>
+        <div class="card fragment"><h3>局部匹配</h3><p>关键点必须落在精确像素位置，因此需要从全局语义进一步对齐到局部视觉特征。</p></div>
+        <div class="card fragment"><h3>结构先验</h3><p>同一对象的关键点之间存在相对位置关系；只靠词义容易误定位。</p></div>
+        <div class="card fragment"><h3>提示补充</h3><p>视觉提示可提供外观细节，文本提示可提供类别/部位语义，二者互补。</p></div>
+      </div>
+    </div>
+    <div class="col diagram">
+      <svg viewBox="0 0 520 360">
+        <circle cx="260" cy="176" r="96" fill="#eef6fc" stroke="#bdd6e8" stroke-width="2"/>
+        <circle cx="188" cy="132" r="72" fill="rgba(76,127,107,.18)" stroke="#bfd8cc" stroke-width="2"/>
+        <circle cx="324" cy="132" r="72" fill="rgba(217,139,50,.15)" stroke="#e1caa5" stroke-width="2"/>
+        <circle cx="260" cy="236" r="72" fill="rgba(111,156,196,.18)" stroke="#bdd6e8" stroke-width="2"/>
+        <text x="148" y="130" font-size="18" fill="#4c7f6b" font-weight="700">语言语义</text><text x="285" y="130" font-size="18" fill="#8a5a22" font-weight="700">局部视觉</text><text x="224" y="242" font-size="18" fill="#1d527d" font-weight="700">几何结构</text>
+        <text x="206" y="182" font-size="22" fill="#18314b" font-weight="800">可定位的</text><text x="204" y="211" font-size="22" fill="#18314b" font-weight="800">开放关键点</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>关键难点：开放性会放大误差来源</h2>
+  <div class="grid three">
+    <div class="card warn fragment"><h3>语义歧义</h3><p>“front leg”“left ear”“tip” 等词可能依赖视角、物种和标注约定；提示模板会影响输出。</p></div>
+    <div class="card warn fragment"><h3>对称与方向</h3><p>左右、前后、内外侧关键点容易混淆，尤其在动物侧身、翻转或遮挡场景。</p></div>
+    <div class="card warn fragment"><h3>细粒度定位</h3><p>开放词表模型擅长语义，但关键点要求像素级精度；粗语义不等于精确定位。</p></div>
+    <div class="card warn fragment"><h3>多对象归属</h3><p>图像中多个对象共享同一提示时，需要同时解决“属于哪个实例”和“该实例上的哪个点”。</p></div>
+    <div class="card warn fragment"><h3>数据定义不一致</h3><p>不同数据集的同名关键点可能实际含义不同，统一名称本身就是研究问题。</p></div>
+    <div class="card warn fragment"><h3>开放评测不稳定</h3><p>如果测试类别与训练类别太相近，zero-shot 结果可能高估真实开放能力。</p></div>
+  </div>
+  <div class="source-note">依据：X-Pose 对 limited training data、under-explored prompt designs、multi-object real-world limitations 的讨论；KDSM 对 keypoint localization 作为开放词表任务独特挑战的讨论。</div>
+</section>
+
+<section class="slide chapter">
+  <div>
+    <h1>批判性理解</h1>
+    <p>开放关键点姿态估计已经形成清晰方向，但“开放”仍有边界：语义、数据、几何和评测协议都可能成为瓶颈。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>贡献与局限：怎样评价这条研究线</h2>
+  <div class="grid two">
+    <div class="card green">
+      <h3>主要贡献</h3>
+      <ul>
+        <li>把关键点检测从固定输出通道转为提示驱动的查询任务。</li>
+        <li>引入文本/视觉提示，使“未见关键点组合”有了可操作的建模方式。</li>
+        <li>通过统一数据集和跨模态对齐，推动从单类/单骨架到多类/多对象。</li>
+        <li>为动物行为分析、运动科学、机器人操作等任务提供更灵活的局部表示。</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>主要局限</h3>
+      <ul>
+        <li>开放词表不等于无限开放：模型仍受训练数据、提示模板和视觉语言预训练偏差影响。</li>
+        <li>许多方法对关键点语义名称敏感，缺少对标注歧义的显式建模。</li>
+        <li>几何约束常被弱化，可能出现局部点合理但整体骨架不一致。</li>
+        <li>跨数据集评测尚未完全统一，结果可比性仍依赖具体划分和指标。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout fragment" style="margin-top:22px">批判性结论：开放关键点的核心不是“模型能说懂任何词”，而是能否把词义、实例归属和几何位置稳定绑定到同一个像素级点。</div>
+</section>
+
+<section class="slide">
+  <h2>后续研究方向：值得切入的 6 个问题</h2>
+  <div class="grid three">
+    <div class="card fragment"><h3>1. 更强的结构约束</h3><p>将骨架图、物理可行性、左右对称和拓扑关系纳入解码或后处理。</p></div>
+    <div class="card fragment"><h3>2. 提示鲁棒性</h3><p>研究不同语言模板、同义词、细粒度描述对定位的影响，并设计提示集成策略。</p></div>
+    <div class="card fragment"><h3>3. 主动标注</h3><p>让模型主动建议最值得标注的新关键点/新类别，降低开放扩展成本。</p></div>
+    <div class="card fragment"><h3>4. 3D / 视频开放关键点</h3><p>从单帧 2D 扩展到时序一致、三维可解释、跨视角稳定的关键点。</p></div>
+    <div class="card fragment"><h3>5. 领域专用开放点</h3><p>运动科学、动物行为、工业装配、医疗影像中的“任务关键点”更有研究价值。</p></div>
+    <div class="card fragment"><h3>6. 更严格的开放评测</h3><p>构造真正未见物种、未见部位和未见组合，避免训练集语义泄漏。</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>研究入门路线：如何开始做开放关键点姿态估计</h2>
+  <div class="flow">
+    <div class="node fragment"><strong>选场景</strong><span>人/动物/工具/机器人</span></div><div class="arrow">→</div>
+    <div class="node fragment"><strong>定义开放性</strong><span>新类别？新点位？新组合？</span></div><div class="arrow">→</div>
+    <div class="node fragment"><strong>定基线</strong><span>X-Pose / KDSM / TokenPose</span></div><div class="arrow">→</div>
+    <div class="node fragment"><strong>设计提示</strong><span>文本、视觉、几何向量</span></div><div class="arrow">→</div>
+    <div class="node fragment"><strong>做评测</strong><span>PCK/AP + zero-shot split</span></div>
+  </div>
+  <div class="grid two" style="margin-top:28px">
+    <div class="card blue"><h3>可复现实验起点</h3><ul><li>先复现视觉提示或文本提示的单一设置，不要一开始追求全开放。</li><li>构造“训练未见关键点组合”的小型验证集，检查真实泛化。</li><li>比较提示模板、同义词和视觉支持图数量对结果的影响。</li></ul></div>
+    <div class="card green"><h3>可能的创新点</h3><ul><li>用大语言模型生成更稳定的关键点描述，但需要防止幻觉。</li><li>加入图结构或扩散式关键点生成以提升整体一致性。</li><li>做面向具体领域的开放关键点基准，而不是只在通用动物/人体数据上刷分。</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>一页总结：开放关键点姿态估计的逻辑</h2>
+  <div class="cols">
+    <div class="col wide">
+      <div class="callout">传统姿态估计问：“这张图中的 17 个固定人体点在哪里？”</div>
+      <div class="callout" style="margin-top:16px;background:#edf6f1;border-left-color:#4c7f6b">开放关键点姿态估计问：“给定一个对象和一个可变提示，任意语义点在哪里？”</div>
+      <div class="grid three" style="margin-top:24px">
+        <div class="card fragment"><h3>问题意识</h3><p>固定骨架难以支持新物种、新部位、新任务。</p></div>
+        <div class="card fragment"><h3>技术核心</h3><p>提示编码、跨模态对齐、局部定位、结构一致性。</p></div>
+        <div class="card fragment"><h3>研究价值</h3><p>让姿态估计成为可交互、可迁移、可按任务定制的细粒度视觉工具。</p></div>
+      </div>
+    </div>
+    <div class="col narrow diagram">
+      <svg viewBox="0 0 420 390">
+        <defs><marker id="a4" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2b6ea6"/></marker></defs>
+        <rect x="48" y="38" width="320" height="54" rx="13" fill="#f6f7f8" stroke="#d0d9e0"/><text x="122" y="72" font-size="18" fill="#1d527d" font-weight="700">图像中的对象实例</text>
+        <rect x="48" y="134" width="320" height="54" rx="13" fill="#eef6fc" stroke="#bdd6e8"/><text x="113" y="168" font-size="18" fill="#1d527d" font-weight="700">文本 / 视觉 / 向量提示</text>
+        <rect x="48" y="230" width="320" height="54" rx="13" fill="#fffefb" stroke="#d7d2c4"/><text x="125" y="264" font-size="18" fill="#1d527d" font-weight="700">跨模态语义对齐</text>
+        <rect x="48" y="326" width="320" height="54" rx="13" fill="#edf6f1" stroke="#bed8ca"/><text x="118" y="360" font-size="18" fill="#4c7f6b" font-weight="700">像素级关键点定位</text>
+        <path d="M208 92 L208 134" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a4)"/><path d="M208 188 L208 230" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a4)"/><path d="M208 284 L208 326" stroke="#2b6ea6" stroke-width="3" marker-end="url(#a4)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>参考文献与来源</h2>
+  <div class="card">
+    <ul>
+      <li>Ludwig, K., Harzig, P., & Lienhart, R. (2022). <i>Detecting Arbitrary Intermediate Keypoints for Human Pose Estimation with Vision Transformers</i>. WACV Workshop.</li>
+      <li>Zhang, H., Xu, L., Lai, S., Shao, W., Zheng, N., Luo, P., Qiao, Y., & Zhang, K. (2024). <i>Open-Vocabulary Animal Keypoint Detection with Semantic-feature Matching</i>. International Journal of Computer Vision. arXiv:2310.05056.</li>
+      <li>Yang, J., Zeng, A., Zhang, R., & Zhang, L. (2024). <i>X-Pose: Detecting Any Keypoints</i>. ECCV 2024. arXiv:2310.08530.</li>
+      <li>IDEA-Research. <i>X-Pose official repository</i>. GitHub.</li>
+      <li>相关背景：COCO/OKS、AP-10K、MP-100、CapeFormer、CLAMP、TokenPose、ED-Pose 等作为关键点检测和姿态估计领域参照。</li>
+    </ul>
+  </div>
+  <div class="callout" style="margin-top:24px">注：若后续提供指定论文 PDF 或原文，本 HTML 可重制为严格逐篇精读版，并在每页标注对应页码、图号和表号。</div>
+</section>
+
+</div>
+<div class="counter" id="counter">1 / 19</div>
+<div class="nav"><button id="prev">上一页</button><button id="next">下一页</button></div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const progress=document.getElementById('progress');
+  const counter=document.getElementById('counter');
+  let idx=0;
+  function show(i){
+    slides[idx].classList.remove('active');
+    idx=Math.max(0,Math.min(slides.length-1,i));
+    slides[idx].classList.add('active');
+    update();
+  }
+  function update(){
+    counter.textContent=(idx+1)+' / '+slides.length;
+    progress.style.width=((idx+1)/slides.length*100)+'%';
+  }
+  function next(){ if(idx<slides.length-1) show(idx+1); }
+  function prev(){ if(idx>0) show(idx-1); }
+  document.getElementById('next').addEventListener('click',next);
+  document.getElementById('prev').addEventListener('click',prev);
+  window.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+    if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+    if(e.key==='Home'){show(0)}
+    if(e.key==='End'){show(slides.length-1)}
+  });
+  update();
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
